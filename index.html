@@ -78,23 +78,23 @@
                     <span id="home-total-badge" class="text-xs font-bold text-purple-100">0 Runs Logged</span>
                 </div>
                 <div class="space-y-1">
-                    <h2 id="home-welcome-title" class="text-2xl font-black tracking-tight">Eyes on the target!</h2>
+                    <h2 id="home-welcome-title" class="text-lg sm:text-xl font-black tracking-tight whitespace-nowrap">Eyes on the target, Jennifer!</h2>
                     <p class="text-xs italic font-semibold text-purple-100">Excellence is not a singular act, but a habit.</p>
                     <p class="text-xs text-purple-100/90 pt-0.5">Choose a discipline to log your next session:</p>
                 </div>
 
-                <!-- 3 Discipline Shortcuts -->
+                <!-- 3 Discipline Shortcuts (Uniform purple icons, turns inverted/white-outlined on active/selection) -->
                 <div class="grid grid-cols-3 gap-2 pt-0.5">
-                    <button type="button" onclick="openLogWithMode('horseback')" class="bg-white text-purple-800 hover:bg-purple-50 rounded-2xl p-2.5 text-center shadow-sm transition active:scale-[0.97] flex flex-col items-center justify-center">
-                        <i class="fa-solid fa-horse-head text-base text-purple-600 mb-1"></i>
+                    <button type="button" id="home-disc-horseback" onclick="openLogWithMode('horseback')" class="bg-white text-purple-800 hover:bg-purple-50 active:bg-purple-700 active:text-white group rounded-2xl p-2.5 text-center shadow-sm transition active:scale-[0.97] flex flex-col items-center justify-center">
+                        <i class="fa-solid fa-horse-head text-base text-purple-600 group-active:text-white mb-1 transition-colors"></i>
                         <span class="text-[10px] font-black leading-tight block">Horseback Archery</span>
                     </button>
-                    <button type="button" onclick="openLogWithMode('ground')" class="bg-white text-purple-800 hover:bg-purple-50 rounded-2xl p-2.5 text-center shadow-sm transition active:scale-[0.97] flex flex-col items-center justify-center">
-                        <i class="fa-solid fa-bullseye text-base text-fuchsia-600 mb-1"></i>
+                    <button type="button" id="home-disc-ground" onclick="openLogWithMode('ground')" class="bg-white text-purple-800 hover:bg-purple-50 active:bg-purple-700 active:text-white group rounded-2xl p-2.5 text-center shadow-sm transition active:scale-[0.97] flex flex-col items-center justify-center">
+                        <i class="fa-solid fa-bullseye text-base text-purple-600 group-active:text-white mb-1 transition-colors"></i>
                         <span class="text-[10px] font-black leading-tight block">Ground Archery</span>
                     </button>
-                    <button type="button" onclick="openLogWithMode('speed')" class="bg-white text-purple-800 hover:bg-purple-50 rounded-2xl p-2.5 text-center shadow-sm transition active:scale-[0.97] flex flex-col items-center justify-center">
-                        <i class="fa-solid fa-stopwatch text-base text-indigo-600 mb-1"></i>
+                    <button type="button" id="home-disc-speed" onclick="openLogWithMode('speed')" class="bg-white text-purple-800 hover:bg-purple-50 active:bg-purple-700 active:text-white group rounded-2xl p-2.5 text-center shadow-sm transition active:scale-[0.97] flex flex-col items-center justify-center">
+                        <i class="fa-solid fa-stopwatch text-base text-purple-600 group-active:text-white mb-1 transition-colors"></i>
                         <span class="text-[10px] font-black leading-tight block">Speed Draw</span>
                     </button>
                 </div>
@@ -155,15 +155,15 @@
             <!-- 3-Discipline Selector Cards -->
             <div class="grid grid-cols-3 gap-2">
                 <button type="button" onclick="selectDiscipline('horseback')" id="disc-btn-horseback" class="p-2.5 rounded-2xl border-2 border-purple-600 bg-purple-600 text-white text-center shadow-xs transition">
-                    <i class="fa-solid fa-horse-head text-base block mb-1"></i>
+                    <i class="fa-solid fa-horse-head text-base text-white block mb-1"></i>
                     <span class="text-[10px] font-extrabold block leading-tight">Horseback Archery</span>
                 </button>
-                <button type="button" onclick="selectDiscipline('ground')" id="disc-btn-ground" class="p-2.5 rounded-2xl border-2 border-purple-200 bg-white text-slate-700 text-center transition">
-                    <i class="fa-solid fa-bullseye text-base text-fuchsia-600 block mb-1"></i>
+                <button type="button" onclick="selectDiscipline('ground')" id="disc-btn-ground" class="p-2.5 rounded-2xl border-2 border-purple-200 bg-white text-purple-800 text-center transition">
+                    <i class="fa-solid fa-bullseye text-base text-purple-600 block mb-1"></i>
                     <span class="text-[10px] font-extrabold block leading-tight">Ground Archery</span>
                 </button>
-                <button type="button" onclick="selectDiscipline('speed')" id="disc-btn-speed" class="p-2.5 rounded-2xl border-2 border-purple-200 bg-white text-slate-700 text-center transition">
-                    <i class="fa-solid fa-stopwatch text-base text-indigo-600 block mb-1"></i>
+                <button type="button" onclick="selectDiscipline('speed')" id="disc-btn-speed" class="p-2.5 rounded-2xl border-2 border-purple-200 bg-white text-purple-800 text-center transition">
+                    <i class="fa-solid fa-stopwatch text-base text-purple-600 block mb-1"></i>
                     <span class="text-[10px] font-extrabold block leading-tight">Speed Draw</span>
                 </button>
             </div>
@@ -625,8 +625,8 @@
                         </div>
                     </div>
 
-                    <button type="button" onclick="saveRun('speed')" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm active:scale-[0.99] transition">
-                        <i class="fa-solid fa-check-circle mr-1"></i> Save Speed Draw Drill
+                    <button type="button" onclick="saveRun('speed')" class="w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs shadow-sm active:scale-[0.99] transition">
+                        <i class="fa-solid fa-check-circle mr-1"></i> Save Speed Draw
                     </button>
                 </div>
             </div>
@@ -1331,10 +1331,21 @@
             ['horseback', 'ground', 'speed'].forEach(d => {
                 document.getElementById('panel-' + d).classList.add('hidden');
                 const btn = document.getElementById('disc-btn-' + d);
-                btn.className = 'p-2.5 rounded-2xl border-2 border-purple-200 bg-white text-slate-700 text-center transition';
+                btn.className = 'p-2.5 rounded-2xl border-2 border-purple-200 bg-white text-purple-800 text-center transition';
+                const icon = btn.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('text-white');
+                    icon.classList.add('text-purple-600');
+                }
             });
             document.getElementById('panel-' + disc).classList.remove('hidden');
-            document.getElementById('disc-btn-' + disc).className = 'p-2.5 rounded-2xl border-2 border-purple-600 bg-purple-600 text-white text-center shadow-xs transition';
+            const activeBtn = document.getElementById('disc-btn-' + disc);
+            activeBtn.className = 'p-2.5 rounded-2xl border-2 border-purple-600 bg-purple-600 text-white text-center shadow-xs transition';
+            const activeIcon = activeBtn.querySelector('i');
+            if (activeIcon) {
+                activeIcon.classList.remove('text-purple-600');
+                activeIcon.classList.add('text-white');
+            }
 
             document.getElementById('session-hb-fields').classList.toggle('hidden', disc !== 'horseback');
             document.getElementById('session-gr-fields').classList.toggle('hidden', disc !== 'ground');
