@@ -1238,21 +1238,26 @@
 
             if (c2) {
                 const c2Rgba = hexToRgba70(c2.hex);
-                const isDark = c1.dark && c2.dark;
-                const textColor = isDark ? '#ffffff' : '#0f172a';
-                const textShadow = !isDark && (c1.dark || c2.dark)
+                const textColor = '#0f172a';
+                const textShadow = (c1.dark || c2.dark)
                     ? '0 0 3px rgba(255,255,255,0.95), 0 0 6px rgba(255,255,255,0.85)'
                     : 'none';
+                const grad = `linear-gradient(135deg, ${c1Rgba} 0%, ${c1Rgba} 50%, ${c2Rgba} 50%, ${c2Rgba} 100%)`;
                 return {
-                    inlineStyle: `background: linear-gradient(135deg, ${c1Rgba} 0%, ${c1Rgba} 50%, ${c2Rgba} 50%, ${c2Rgba} 100%) !important; color: ${textColor} !important; text-shadow: ${textShadow}; border-color: rgba(126, 34, 206, 0.55) !important;`,
-                    isDark
+                    gradient: grad,
+                    textShadow,
+                    inlineStyle: `background: ${grad} !important; color: ${textColor} !important; text-shadow: ${textShadow}; border-color: rgba(126, 34, 206, 0.55) !important;`,
+                    isDark: false
                 };
             }
 
-            const textColor = c1.dark ? '#ffffff' : '#0f172a';
+            const textColor = '#0f172a';
+            const textShadow = c1.dark
+                ? '0 0 3px rgba(255,255,255,0.95), 0 0 6px rgba(255,255,255,0.85)'
+                : 'none';
             return {
-                inlineStyle: `background-color: ${c1Rgba} !important; background-image: none; color: ${textColor} !important; border-color: ${c1.key === 'white' ? 'rgba(148, 163, 184, 0.8)' : 'rgba(126, 34, 206, 0.45)'} !important;`,
-                isDark: c1.dark
+                inlineStyle: `background-color: ${c1Rgba} !important; background-image: none; color: ${textColor} !important; text-shadow: ${textShadow}; border-color: ${c1.key === 'white' ? 'rgba(148, 163, 184, 0.8)' : 'rgba(126, 34, 206, 0.45)'} !important;`,
+                isDark: false
             };
         }
 
@@ -1268,8 +1273,22 @@
                 sel.removeAttribute('style');
                 return;
             }
-            const arrowStroke = colorInfo.isDark ? '%23ffffff' : '%231e293b';
-            sel.setAttribute('style', `${colorInfo.inlineStyle} background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='${arrowStroke}' stroke-width='2.4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 0.75rem center !important; background-size: 0.9rem !important;`);
+            const arrowSvg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%231e293b' stroke-width='2.4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E")`;
+            if (colorInfo.gradient) {
+                sel.setAttribute(
+                    'style',
+                    `background-color: transparent !important; background-image: ${arrowSvg}, ${colorInfo.gradient} !important; background-repeat: no-repeat, no-repeat !important; background-position: right 0.75rem center, center center !important; background-size: 0.9rem, 100% 100% !important; color: #0f172a !important; text-shadow: ${colorInfo.textShadow || 'none'}; border-color: rgba(126, 34, 206, 0.55) !important;`
+                );
+            } else {
+                sel.setAttribute(
+                    'style',
+                    `${colorInfo.inlineStyle} background-image: ${arrowSvg} !important; background-repeat: no-repeat !important; background-position: right 0.75rem center !important; background-size: 0.9rem !important;`
+                );
+            }
+        }
+
+        function renderColoredOption(val, isSelected) {
+            return `<option value="${escapeHtml(val)}" style="background-color: #ffffff; color: #0f172a;" ${isSelected ? 'selected' : ''}>${escapeHtml(val)}</option>`;
         }
 
         function renderColoredBadge(labelText, fallbackClass) {
@@ -1936,25 +1955,19 @@
 
             const bowSelect = document.getElementById('select-bow');
             if (bowSelect) {
-                bowSelect.innerHTML = appState.bows.map(b =>
-                    `<option value="${escapeHtml(b)}" ${b === selectedBow ? 'selected' : ''}>${escapeHtml(b)}</option>`
-                ).join('');
+                bowSelect.innerHTML = appState.bows.map(b => renderColoredOption(b, b === selectedBow)).join('');
                 applySelectColorStyle('select-bow', selectedBow);
             }
 
             const arrowSelect = document.getElementById('select-arrow');
             if (arrowSelect) {
-                arrowSelect.innerHTML = appState.arrows.map(a =>
-                    `<option value="${escapeHtml(a)}" ${a === selectedArrow ? 'selected' : ''}>${escapeHtml(a)}</option>`
-                ).join('');
+                arrowSelect.innerHTML = appState.arrows.map(a => renderColoredOption(a, a === selectedArrow)).join('');
                 applySelectColorStyle('select-arrow', selectedArrow);
             }
 
             const quiverSelect = document.getElementById('select-quiver');
             if (quiverSelect) {
-                quiverSelect.innerHTML = appState.quivers.map(q =>
-                    `<option value="${escapeHtml(q)}" ${q === selectedQuiver ? 'selected' : ''}>${escapeHtml(q)}</option>`
-                ).join('');
+                quiverSelect.innerHTML = appState.quivers.map(q => renderColoredOption(q, q === selectedQuiver)).join('');
                 applySelectColorStyle('select-quiver', selectedQuiver);
             }
 
