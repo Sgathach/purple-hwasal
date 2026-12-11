@@ -1131,78 +1131,153 @@
         }
 
         const ARROW_COLOR_PALETTE = {
-            purple:   { hex: '#9333ea', dark: true },
-            violet:   { hex: '#7c3aed', dark: true },
-            lavender: { hex: '#c084fc', dark: false },
-            orange:   { hex: '#f97316', dark: false },
-            white:    { hex: '#ffffff', dark: false },
-            black:    { hex: '#1e293b', dark: true },
-            red:      { hex: '#ef4444', dark: true },
-            crimson:  { hex: '#dc2626', dark: true },
-            blue:     { hex: '#0284c7', dark: true },
-            navy:     { hex: '#1e3a8a', dark: true },
-            sky:      { hex: '#38bdf8', dark: false },
-            green:    { hex: '#16a34a', dark: true },
-            lime:     { hex: '#84cc16', dark: false },
-            yellow:   { hex: '#facc15', dark: false },
-            gold:     { hex: '#eab308', dark: false },
-            pink:     { hex: '#ec4899', dark: true },
-            magenta:  { hex: '#db2777', dark: true },
-            brown:    { hex: '#92400e', dark: true },
-            tan:      { hex: '#d97706', dark: false },
-            gray:     { hex: '#64748b', dark: true },
-            grey:     { hex: '#64748b', dark: true },
-            silver:   { hex: '#cbd5e1', dark: false },
-            turquoise:{ hex: '#14b8a6', dark: false },
-            teal:     { hex: '#0d9488', dark: true }
+            'dark purple':  { hex: '#581c87', dark: true },
+            'light purple': { hex: '#d8b4fe', dark: false },
+            purple:         { hex: '#9333ea', dark: true },
+            violet:         { hex: '#7c3aed', dark: true },
+            lilac:          { hex: '#c4b5fd', dark: false },
+            lavender:       { hex: '#c084fc', dark: false },
+            plum:           { hex: '#701a75', dark: true },
+            'dark red':     { hex: '#991b1b', dark: true },
+            'light red':    { hex: '#fca5a5', dark: false },
+            red:            { hex: '#ef4444', dark: true },
+            crimson:        { hex: '#dc2626', dark: true },
+            maroon:         { hex: '#7f1d1d', dark: true },
+            burgundy:       { hex: '#881337', dark: true },
+            'dark orange':  { hex: '#c2410c', dark: true },
+            'light orange': { hex: '#fdba74', dark: false },
+            orange:         { hex: '#f97316', dark: false },
+            coral:          { hex: '#fb7185', dark: false },
+            peach:          { hex: '#fed7aa', dark: false },
+            'light yellow': { hex: '#fef08a', dark: false },
+            'neon yellow':  { hex: '#eaff00', dark: false },
+            yellow:         { hex: '#facc15', dark: false },
+            gold:           { hex: '#eab308', dark: false },
+            amber:          { hex: '#f59e0b', dark: false },
+            'dark green':   { hex: '#14532d', dark: true },
+            'forest green': { hex: '#166534', dark: true },
+            'light green':  { hex: '#86efac', dark: false },
+            'neon green':   { hex: '#4ade80', dark: false },
+            mint:           { hex: '#6ee7b7', dark: false },
+            olive:          { hex: '#4d7c0f', dark: true },
+            green:          { hex: '#16a34a', dark: true },
+            lime:           { hex: '#84cc16', dark: false },
+            turquoise:      { hex: '#14b8a6', dark: false },
+            teal:           { hex: '#0d9488', dark: true },
+            aqua:           { hex: '#22d3ee', dark: false },
+            cyan:           { hex: '#06b6d4', dark: false },
+            'dark blue':    { hex: '#1e3a8a', dark: true },
+            'light blue':   { hex: '#7dd3fc', dark: false },
+            'sky blue':     { hex: '#38bdf8', dark: false },
+            blue:           { hex: '#0284c7', dark: true },
+            navy:           { hex: '#1e3a8a', dark: true },
+            sky:            { hex: '#38bdf8', dark: false },
+            indigo:         { hex: '#4338ca', dark: true },
+            'dark pink':    { hex: '#be185d', dark: true },
+            'light pink':   { hex: '#fbcfe8', dark: false },
+            'hot pink':     { hex: '#f43f5e', dark: true },
+            pink:           { hex: '#ec4899', dark: true },
+            magenta:        { hex: '#db2777', dark: true },
+            'dark brown':   { hex: '#451a03', dark: true },
+            'light brown':  { hex: '#b45309', dark: true },
+            brown:          { hex: '#92400e', dark: true },
+            tan:            { hex: '#d97706', dark: false },
+            beige:          { hex: '#e7e5e4', dark: false },
+            cream:          { hex: '#fef3c7', dark: false },
+            ivory:          { hex: '#fffbeb', dark: false },
+            white:          { hex: '#ffffff', dark: false },
+            black:          { hex: '#1e293b', dark: true },
+            charcoal:       { hex: '#334155', dark: true },
+            'dark gray':    { hex: '#334155', dark: true },
+            'dark grey':    { hex: '#334155', dark: true },
+            'light gray':   { hex: '#cbd5e1', dark: false },
+            'light grey':   { hex: '#cbd5e1', dark: false },
+            gray:           { hex: '#64748b', dark: true },
+            grey:           { hex: '#64748b', dark: true },
+            silver:         { hex: '#cbd5e1', dark: false }
         };
 
         function getArrowColorStyle(arrowName) {
             const text = String(arrowName || '').toLowerCase();
             if (!text) return null;
 
+            // Match longer multi-word colors first (e.g., "light green", "dark green") so they take priority over single words
+            const sortedKeys = Object.keys(ARROW_COLOR_PALETTE).sort((a, b) => b.length - a.length);
             const matches = [];
-            Object.keys(ARROW_COLOR_PALETTE).forEach(key => {
-                const regex = new RegExp(`\\b${key}\\b`, 'i');
+            const occupiedRanges = [];
+
+            sortedKeys.forEach(key => {
+                const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`\\b${escapedKey}\\b`, 'i');
                 const m = regex.exec(text);
-                if (m) matches.push({ key, index: m.index, ...ARROW_COLOR_PALETTE[key] });
+                if (m) {
+                    const start = m.index;
+                    const end = start + m[0].length;
+                    const overlaps = occupiedRanges.some(([s, e]) => start < e && end > s);
+                    if (!overlaps) {
+                        occupiedRanges.push([start, end]);
+                        matches.push({ key, index: start, ...ARROW_COLOR_PALETTE[key] });
+                    }
+                }
             });
 
             if (matches.length === 0) return null;
             matches.sort((a, b) => a.index - b.index);
 
+            const hexToRgba70 = (hex) => {
+                const clean = hex.replace('#', '');
+                const r = parseInt(clean.substring(0, 2), 16);
+                const g = parseInt(clean.substring(2, 4), 16);
+                const b = parseInt(clean.substring(4, 6), 16);
+                return `rgba(${r}, ${g}, ${b}, 0.7)`;
+            };
+
             const c1 = matches[0];
             const c2 = matches.length > 1 ? matches[1] : null;
+            const c1Rgba = hexToRgba70(c1.hex);
 
             if (c2) {
+                const c2Rgba = hexToRgba70(c2.hex);
                 const isDark = c1.dark && c2.dark;
                 const textColor = isDark ? '#ffffff' : '#0f172a';
                 const textShadow = !isDark && (c1.dark || c2.dark)
                     ? '0 0 3px rgba(255,255,255,0.95), 0 0 6px rgba(255,255,255,0.85)'
                     : 'none';
                 return {
-                    inlineStyle: `background: linear-gradient(135deg, ${c1.hex} 0%, ${c1.hex} 50%, ${c2.hex} 50%, ${c2.hex} 100%) !important; color: ${textColor} !important; text-shadow: ${textShadow}; border-color: rgba(126, 34, 206, 0.55) !important;`,
+                    inlineStyle: `background: linear-gradient(135deg, ${c1Rgba} 0%, ${c1Rgba} 50%, ${c2Rgba} 50%, ${c2Rgba} 100%) !important; color: ${textColor} !important; text-shadow: ${textShadow}; border-color: rgba(126, 34, 206, 0.55) !important;`,
                     isDark
                 };
             }
 
             const textColor = c1.dark ? '#ffffff' : '#0f172a';
             return {
-                inlineStyle: `background-color: ${c1.hex} !important; background-image: none; color: ${textColor} !important; border-color: ${c1.key === 'white' ? 'rgba(148, 163, 184, 0.8)' : 'rgba(126, 34, 206, 0.45)'} !important;`,
+                inlineStyle: `background-color: ${c1Rgba} !important; background-image: none; color: ${textColor} !important; border-color: ${c1.key === 'white' ? 'rgba(148, 163, 184, 0.8)' : 'rgba(126, 34, 206, 0.45)'} !important;`,
                 isDark: c1.dark
             };
         }
 
         function applyArrowSelectColorStyle() {
-            const sel = document.getElementById('select-arrow');
+            applySelectColorStyle('select-arrow', selectedArrow);
+        }
+
+        function applySelectColorStyle(selectId, valueText) {
+            const sel = document.getElementById(selectId);
             if (!sel) return;
-            const colorInfo = getArrowColorStyle(selectedArrow);
+            const colorInfo = getArrowColorStyle(valueText);
             if (!colorInfo) {
                 sel.removeAttribute('style');
                 return;
             }
             const arrowStroke = colorInfo.isDark ? '%23ffffff' : '%231e293b';
             sel.setAttribute('style', `${colorInfo.inlineStyle} background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='${arrowStroke}' stroke-width='2.4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 0.75rem center !important; background-size: 0.9rem !important;`);
+        }
+
+        function renderColoredBadge(labelText, fallbackClass) {
+            const cStyle = getArrowColorStyle(labelText);
+            if (cStyle) {
+                return `<span style="${cStyle.inlineStyle}" class="px-2 py-0.5 rounded-lg border font-extrabold">${escapeHtml(labelText)}</span>`;
+            }
+            return `<span class="${fallbackClass}">${escapeHtml(labelText)}</span>`;
         }
 
         function showToast(msg, isError = false) {
@@ -1864,6 +1939,7 @@
                 bowSelect.innerHTML = appState.bows.map(b =>
                     `<option value="${escapeHtml(b)}" ${b === selectedBow ? 'selected' : ''}>${escapeHtml(b)}</option>`
                 ).join('');
+                applySelectColorStyle('select-bow', selectedBow);
             }
 
             const arrowSelect = document.getElementById('select-arrow');
@@ -1871,7 +1947,7 @@
                 arrowSelect.innerHTML = appState.arrows.map(a =>
                     `<option value="${escapeHtml(a)}" ${a === selectedArrow ? 'selected' : ''}>${escapeHtml(a)}</option>`
                 ).join('');
-                applyArrowSelectColorStyle();
+                applySelectColorStyle('select-arrow', selectedArrow);
             }
 
             const quiverSelect = document.getElementById('select-quiver');
@@ -1879,12 +1955,17 @@
                 quiverSelect.innerHTML = appState.quivers.map(q =>
                     `<option value="${escapeHtml(q)}" ${q === selectedQuiver ? 'selected' : ''}>${escapeHtml(q)}</option>`
                 ).join('');
+                applySelectColorStyle('select-quiver', selectedQuiver);
             }
 
             const hitTargetBox = document.getElementById('hit-target-types');
             if (hitTargetBox) {
                 hitTargetBox.innerHTML = appState.hitTargets.map(t => {
                     const active = t === selectedHitTarget;
+                    const cStyle = getArrowColorStyle(t);
+                    if (cStyle) {
+                        return `<button type="button" onclick="selectHitTargetType('${escapeHtml(t)}')" style="${cStyle.inlineStyle}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${active ? 'ring-2 ring-purple-600 ring-offset-1 scale-[1.02]' : 'opacity-85 hover:opacity-100'}">${escapeHtml(t)}</button>`;
+                    }
                     return `<button type="button" onclick="selectHitTargetType('${escapeHtml(t)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-purple-600 text-white border-purple-700 shadow-2xs' : 'bg-white text-slate-700 border-purple-200 hover:bg-purple-50'}">${escapeHtml(t)}</button>`;
                 }).join('');
             }
@@ -1893,7 +1974,8 @@
         }
 
         function updateSessionSummaryBar() {
-            const mountText = selectedCourse === 'Standing' ? `Standing (${selectedDistance})` : (selectedHorse || 'No Horse');
+            const isStanding = selectedCourse === 'Standing';
+            const mountText = isStanding ? `Standing (${selectedDistance})` : (selectedHorse || 'No Horse');
             const line1 = `${selectedStable} · ${selectedCourse} · ${mountText}`;
             const gearParts = [selectedEvent, selectedBow, selectedQuiver, selectedArrow].filter(Boolean);
             const line2 = gearParts.join(' · ');
@@ -1905,19 +1987,25 @@
 
             const homePreview = document.getElementById('home-active-setup-list');
             if (homePreview) {
-                const arrowColor = getArrowColorStyle(selectedArrow);
-                const arrowPill = arrowColor
-                    ? `<span style="${arrowColor.inlineStyle}" class="px-2 py-0.5 rounded-md border font-extrabold text-[11px]">${escapeHtml(selectedArrow)}</span>`
-                    : `<span>${escapeHtml(selectedArrow)}</span>`;
-                const equipPrefix = [selectedBow, selectedQuiver].filter(Boolean).map(escapeHtml).join(' · ');
+                const mountWithIcon = isStanding
+                    ? `<span class="inline-flex items-center gap-1"><i class="fa-solid fa-ruler-horizontal text-[11px] text-purple-600/80"></i>${escapeHtml(mountText)}</span>`
+                    : `<span class="inline-flex items-center gap-1"><i class="fa-solid fa-horse-head text-[11px] text-purple-600/80"></i>${escapeHtml(mountText)}</span>`;
+
+                const equipItems = [selectedBow, selectedQuiver, selectedArrow].filter(Boolean).map(item => {
+                    const cStyle = getArrowColorStyle(item);
+                    return cStyle
+                        ? `<span style="${cStyle.inlineStyle}" class="px-2 py-0.5 rounded-md border font-extrabold text-[11px]">${escapeHtml(item)}</span>`
+                        : `<span>${escapeHtml(item)}</span>`;
+                });
+
                 homePreview.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-slate-500 font-semibold shrink-0">Track & Mount</span>
-                        <span class="text-purple-900 font-extrabold text-right">${escapeHtml(line1)}</span>
+                        <span class="text-purple-900 font-extrabold text-right inline-flex items-center gap-1 flex-wrap justify-end">${escapeHtml(selectedStable)} · ${escapeHtml(selectedCourse)} · ${mountWithIcon}</span>
                     </div>
                     <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-purple-100">
                         <span class="text-slate-500 font-semibold shrink-0">Equipment</span>
-                        <span class="text-slate-800 font-bold flex items-center gap-1.5 flex-wrap justify-end">${equipPrefix ? `${equipPrefix} · ` : ''}${arrowPill}</span>
+                        <span class="text-slate-800 font-bold flex items-center gap-1.5 flex-wrap justify-end">${equipItems.join(' · ')}</span>
                     </div>
                 `;
             }
@@ -2824,15 +2912,10 @@
                         </div>
 
                         <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-600">
-                            <span class="bg-purple-50 text-purple-900 px-2 py-0.5 rounded-lg">${escapeHtml(r.bow)}</span>
-                            ${(() => {
-                                const arrowColor = getArrowColorStyle(r.arrow);
-                                return arrowColor
-                                    ? `<span style="${arrowColor.inlineStyle}" class="px-2 py-0.5 rounded-lg border font-extrabold">${escapeHtml(r.arrow)}</span>`
-                                    : `<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg">${escapeHtml(r.arrow)}</span>`;
-                            })()}
-                            ${r.quiver ? `<span class="bg-violet-50 text-violet-900 border border-violet-200/70 px-2 py-0.5 rounded-lg"><i class="fa-solid fa-bag-shopping text-[9px] mr-1 opacity-75"></i>${escapeHtml(r.quiver)}</span>` : ''}
-                            <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg">${escapeHtml(r.targetType)}</span>
+                            ${renderColoredBadge(r.bow, 'bg-purple-50 text-purple-900 px-2 py-0.5 rounded-lg')}
+                            ${renderColoredBadge(r.arrow, 'bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg')}
+                            ${r.quiver ? renderColoredBadge(r.quiver, 'bg-violet-50 text-violet-900 border border-violet-200/70 px-2 py-0.5 rounded-lg') : ''}
+                            ${renderColoredBadge(r.targetType, 'bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg')}
                         </div>
 
                         ${isIhaa && r.ihaa.breakdownText ? `<p class="text-[11px] font-semibold text-purple-800 bg-purple-50/70 px-2.5 py-1 rounded-lg">${escapeHtml(r.ihaa.breakdownText)}</p>` : ''}
@@ -2925,22 +3008,28 @@
                 `;
                 const bowsBody = `
                     <div class="flex flex-wrap gap-1.5">
-                        ${appState.bows.map(b => `
-                            <button type="button" onclick="openEditItemModal('bow', '${escapeHtml(b)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
-                                <span>${escapeHtml(b)}</span>
-                                <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
-                            </button>
-                        `).join('')}
+                        ${appState.bows.map(b => {
+                            const cStyle = getArrowColorStyle(b);
+                            return `
+                                <button type="button" onclick="openEditItemModal('bow', '${escapeHtml(b)}')" ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="px-3 py-1.5 rounded-xl ${cStyle ? 'border font-extrabold' : 'bg-white border border-slate-200 text-slate-700 font-bold'} text-xs hover:border-purple-300 flex items-center gap-1.5">
+                                    <span>${escapeHtml(b)}</span>
+                                    <i class="fa-solid fa-pen text-[9px] opacity-70"></i>
+                                </button>
+                            `;
+                        }).join('')}
                     </div>
                 `;
                 const quiversBody = `
                     <div class="flex flex-wrap gap-1.5">
-                        ${appState.quivers.map(q => `
-                            <button type="button" onclick="openEditItemModal('quiver', '${escapeHtml(q)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
-                                <span>${escapeHtml(q)}</span>
-                                <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
-                            </button>
-                        `).join('')}
+                        ${appState.quivers.map(q => {
+                            const cStyle = getArrowColorStyle(q);
+                            return `
+                                <button type="button" onclick="openEditItemModal('quiver', '${escapeHtml(q)}')" ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="px-3 py-1.5 rounded-xl ${cStyle ? 'border font-extrabold' : 'bg-white border border-slate-200 text-slate-700 font-bold'} text-xs hover:border-purple-300 flex items-center gap-1.5">
+                                    <span>${escapeHtml(q)}</span>
+                                    <i class="fa-solid fa-pen text-[9px] opacity-70"></i>
+                                </button>
+                            `;
+                        }).join('')}
                     </div>
                 `;
                 const arrowsBody = `
@@ -3011,12 +3100,15 @@
                 `;
                 const targetsBody = `
                     <div class="flex flex-wrap gap-1.5">
-                        ${appState.hitTargets.map(t => `
-                            <button type="button" onclick="openEditItemModal('hitTarget', '${escapeHtml(t)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
-                                <span>${escapeHtml(t)}</span>
-                                <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
-                            </button>
-                        `).join('')}
+                        ${appState.hitTargets.map(t => {
+                            const cStyle = getArrowColorStyle(t);
+                            return `
+                                <button type="button" onclick="openEditItemModal('hitTarget', '${escapeHtml(t)}')" ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="px-3 py-1.5 rounded-xl ${cStyle ? 'border font-extrabold' : 'bg-white border border-slate-200 text-slate-700 font-bold'} text-xs hover:border-purple-300 flex items-center gap-1.5">
+                                    <span>${escapeHtml(t)}</span>
+                                    <i class="fa-solid fa-pen text-[9px] opacity-70"></i>
+                                </button>
+                            `;
+                        }).join('')}
                     </div>
                 `;
 
