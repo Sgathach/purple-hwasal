@@ -214,10 +214,10 @@
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                                <i class="fa-regular fa-calendar-check text-purple-500"></i>
+                                <i class="fa-solid fa-calendar-check text-purple-500"></i>
                                 <span>Session / Event</span>
                             </label>
-                            <button type="button" onclick="quickAddOption('events', 'log-event', 'New Session / Event')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
+                            <button type="button" onclick="quickAddOption('events', 'log-event', 'New Session Type')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
                         </div>
                         <select id="log-event" onchange="updateSessionSummary()" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900"></select>
                     </div>
@@ -231,7 +231,7 @@
                             </label>
                             <button type="button" onclick="quickAddOption('venues', 'log-venue', 'New Venue')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
                         </div>
-                        <select id="log-venue" onchange="updateSessionSummary()" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900"></select>
+                        <select id="log-venue" onchange="populateHorseDropdown(); updateSessionSummary();" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900"></select>
                     </div>
 
                     <!-- Discipline-Specific Fields: Horseback -->
@@ -714,7 +714,7 @@
                         <button type="button" onclick="setManageCat('archers_gear')" id="mcat-archers_gear" class="px-3.5 py-2 rounded-2xl bg-purple-600 text-white text-xs font-extrabold shadow-2xs transition">Archers &amp; Equipment</button>
                         <button type="button" onclick="setManageCat('venues_events')" id="mcat-venues_events" class="px-3.5 py-2 rounded-2xl bg-slate-100 text-slate-600 text-xs font-bold transition">Venues &amp; Events</button>
                         <button type="button" onclick="setManageCat('tracks_targets')" id="mcat-tracks_targets" class="px-3.5 py-2 rounded-2xl bg-slate-100 text-slate-600 text-xs font-bold transition">Tracks &amp; Targets</button>
-                        <button type="button" onclick="setManageCat('horses_standing')" id="mcat-horses_standing" class="px-3.5 py-2 rounded-2xl bg-slate-100 text-slate-600 text-xs font-bold transition">Horses and Distances</button>
+                        <button type="button" onclick="setManageCat('horses_standing')" id="mcat-horses_standing" class="px-3.5 py-2 rounded-2xl bg-slate-100 text-slate-600 text-xs font-bold transition">Horses &amp; Distances</button>
                     </div>
 
                     <!-- Collapsible Accordion Rows Container -->
@@ -941,6 +941,10 @@
             tracks: ['IHAA Tower 90', 'IHAA Raid 233', 'IHAA Raid 234', 'Circle Track', 'Hunt Track'],
             targets: ['5pt Target', '145m Hit/Miss', 'Drum', 'Qabaq', 'Small Ball', 'Moving Target'],
             horses: ['Horse 1', 'Horse 2'],
+            venueHorses: {
+                'Venue 1': ['Horse 1', 'Horse 2'],
+                'Venue 2': ['Horse 1', 'Horse 2']
+            },
             distances: ['10m', '15m', '20m', '30m', '45m', '100m', '145m']
         };
 
@@ -1075,6 +1079,28 @@
             return `${yy}/${mm}/${dd}`;
         }
 
+        function ensureVenueHorsesMap() {
+            if (!appConfig.venueHorses || typeof appConfig.venueHorses !== 'object') {
+                appConfig.venueHorses = {};
+            }
+            const fallbackHorses = Array.isArray(appConfig.horses) && appConfig.horses.length
+                ? [...appConfig.horses]
+                : ['Horse 1', 'Horse 2'];
+            (appConfig.venues || []).forEach(v => {
+                if (!Array.isArray(appConfig.venueHorses[v])) {
+                    appConfig.venueHorses[v] = [...fallbackHorses];
+                }
+            });
+            // Keep flat horses list synced with all unique horses across venues
+            const allUnique = new Set();
+            Object.values(appConfig.venueHorses).forEach(arr => {
+                if (Array.isArray(arr)) arr.forEach(h => allUnique.add(h));
+            });
+            if (allUnique.size > 0) {
+                appConfig.horses = Array.from(allUnique);
+            }
+        }
+
         function loadStorage() {
             try {
                 const savedCfg = localStorage.getItem(STORAGE_CONFIG_KEY);
@@ -1086,6 +1112,7 @@
                         );
                     }
                 }
+                ensureVenueHorsesMap();
                 const savedRuns = localStorage.getItem(STORAGE_RUNS_KEY);
                 if (savedRuns) {
                     runs = JSON.parse(savedRuns);
@@ -1094,6 +1121,7 @@
                     saveStorage();
                 }
             } catch (e) {
+                ensureVenueHorsesMap();
                 runs = JSON.parse(JSON.stringify(SAMPLE_RUNS));
             }
         }
@@ -1221,7 +1249,7 @@
             fillSimple('log-event', appConfig.events);
             fillSimple('log-venue', appConfig.venues);
             fillSimple('hb-track', appConfig.tracks);
-            fillSimple('hb-horse', appConfig.horses);
+            populateHorseDropdown();
             fillSimple('gr-dist', appConfig.distances);
             fillSimple('gr-target', appConfig.targets);
             fillSimple('sd-draw-style', appConfig.drawStyles);
@@ -1238,6 +1266,19 @@
             `).join('');
         }
 
+        function populateHorseDropdown() {
+            ensureVenueHorsesMap();
+            const el = document.getElementById('hb-horse');
+            if (!el) return;
+            const venue = document.getElementById('log-venue')?.value || appConfig.venues[0];
+            const list = (appConfig.venueHorses[venue] && appConfig.venueHorses[venue].length)
+                ? appConfig.venueHorses[venue]
+                : appConfig.horses;
+            const prev = el.value;
+            el.innerHTML = list.map(v => `<option value="${v}">${v}</option>`).join('');
+            if (list.includes(prev)) el.value = prev;
+        }
+
         function quickAddOption(configKey, selectId, title) {
             showCustomDialog({
                 title,
@@ -1247,8 +1288,17 @@
                 confirmText: 'Add',
                 onConfirm: (val) => {
                     if (!val) return;
-                    if (!appConfig[configKey].includes(val)) {
+                    if (configKey === 'horses') {
+                        ensureVenueHorsesMap();
+                        const venue = document.getElementById('log-venue')?.value || appConfig.venues[0];
+                        if (!appConfig.venueHorses[venue].includes(val)) {
+                            appConfig.venueHorses[venue].push(val);
+                        }
+                        ensureVenueHorsesMap();
+                        saveStorage();
+                    } else if (!appConfig[configKey].includes(val)) {
                         appConfig[configKey].push(val);
+                        if (configKey === 'venues') ensureVenueHorsesMap();
                         saveStorage();
                     }
                     populateDropdowns();
@@ -2163,7 +2213,7 @@
                 { key: 'targets', label: 'Targets', isGear: false }
             ],
             horses_standing: [
-                { key: 'horses', label: 'Horses', isGear: false },
+                { key: 'horsesByVenue', label: 'Horses by Venue / Stable', isVenueHorses: true },
                 { key: 'distances', label: 'Standing Distances', isGear: false }
             ]
         };
@@ -2179,9 +2229,48 @@
         }
 
         function renderManageAccordions() {
+            ensureVenueHorsesMap();
             const groups = MANAGE_GROUPS[activeManageCat] || [];
             const container = document.getElementById('manage-accordions-list');
             container.innerHTML = groups.map(g => {
+                if (g.isVenueHorses) {
+                    const venues = appConfig.venues || [];
+                    return venues.map((venue, vIdx) => {
+                        const vHorses = appConfig.venueHorses[venue] || [];
+                        const accBodyId = `macc-vh-body-${vIdx}`;
+                        const accChevId = `macc-vh-chev-${vIdx}`;
+                        const safeVenue = venue.replace(/'/g, "\\'");
+                        const horseRows = vHorses.length ? vHorses.map((hName, hIdx) => `
+                            <div class="flex items-center justify-between gap-2 bg-purple-50/50 border border-purple-100 rounded-xl px-3 py-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <i class="fa-solid fa-horse-head text-purple-600 text-xs shrink-0"></i>
+                                    <span class="text-xs font-extrabold text-slate-800 truncate">${hName}</span>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button type="button" onclick="renameVenueHorse('${safeVenue}', ${hIdx})" class="text-[11px] font-bold text-purple-700 hover:underline">Rename</button>
+                                    <button type="button" onclick="deleteVenueHorse('${safeVenue}', ${hIdx})" class="text-[11px] font-bold text-rose-500 hover:underline">Delete</button>
+                                </div>
+                            </div>
+                        `).join('') : '<p class="text-[11px] text-slate-400 px-1 py-1">No horses added for this venue yet.</p>';
+
+                        return `
+                            <div class="border border-slate-200/90 rounded-2xl px-3.5 py-2.5 bg-white">
+                                <div class="flex items-center justify-between">
+                                    <button type="button" onclick="toggleDrawer('${accBodyId}', '${accChevId}')" class="flex items-center gap-2 text-left py-1">
+                                        <i id="${accChevId}" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
+                                        <span class="text-xs font-extrabold text-slate-900">${venue}</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px] font-extrabold">${vHorses.length} ${vHorses.length === 1 ? 'horse' : 'horses'}</span>
+                                    </button>
+                                    <button type="button" onclick="addVenueHorse('${safeVenue}')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add Horse</button>
+                                </div>
+                                <div id="${accBodyId}" class="hidden pt-2.5 mt-2 border-t border-slate-100 space-y-1.5">
+                                    ${horseRows}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
                 const items = appConfig[g.key] || [];
                 const accBodyId = `macc-body-${g.key}`;
                 const accChevId = `macc-chev-${g.key}`;
@@ -2226,6 +2315,68 @@
             }).join('');
         }
 
+        function addVenueHorse(venue) {
+            showCustomDialog({
+                title: `Add Horse to ${venue}`,
+                message: 'Enter horse name:',
+                showInput: true,
+                placeholder: 'e.g. Spirit',
+                confirmText: 'Add',
+                onConfirm: (val) => {
+                    if (!val) return;
+                    ensureVenueHorsesMap();
+                    if (!appConfig.venueHorses[venue].includes(val)) {
+                        appConfig.venueHorses[venue].push(val);
+                    }
+                    ensureVenueHorsesMap();
+                    saveStorage();
+                    populateDropdowns();
+                    renderManageAccordions();
+                    showToast(`Added "${val}" to ${venue}`);
+                }
+            });
+        }
+
+        function renameVenueHorse(venue, idx) {
+            ensureVenueHorsesMap();
+            const current = appConfig.venueHorses[venue][idx];
+            showCustomDialog({
+                title: 'Rename Horse',
+                message: `Rename "${current}" at ${venue}:`,
+                showInput: true,
+                defaultValue: current,
+                confirmText: 'Save',
+                onConfirm: (val) => {
+                    if (!val) return;
+                    appConfig.venueHorses[venue][idx] = val;
+                    ensureVenueHorsesMap();
+                    saveStorage();
+                    populateDropdowns();
+                    renderManageAccordions();
+                    showToast('Renamed!');
+                }
+            });
+        }
+
+        function deleteVenueHorse(venue, idx) {
+            ensureVenueHorsesMap();
+            const current = appConfig.venueHorses[venue][idx];
+            showCustomDialog({
+                title: 'Remove Horse?',
+                message: `Remove "${current}" from ${venue}?`,
+                confirmText: 'Remove',
+                confirmClass: 'bg-rose-600 text-white',
+                onConfirm: () => {
+                    appConfig.venueHorses[venue].splice(idx, 1);
+                    ensureVenueHorsesMap();
+                    saveStorage();
+                    populateDropdowns();
+                    renderManageAccordions();
+                    showToast('Removed');
+                }
+            });
+        }
+
         function addManageSimpleItem(key, label) {
             showCustomDialog({
                 title: `Add ${label}`,
@@ -2237,6 +2388,7 @@
                     if (!val) return;
                     if (!appConfig[key].includes(val)) {
                         appConfig[key].push(val);
+                        if (key === 'venues') ensureVenueHorsesMap();
                         saveStorage();
                         populateDropdowns();
                         renderManageAccordions();
@@ -2261,6 +2413,10 @@
                         if (key === 'archers' && appConfig.activeArcher === current) {
                             appConfig.activeArcher = val;
                         }
+                        if (key === 'venues' && appConfig.venueHorses && appConfig.venueHorses[current]) {
+                            appConfig.venueHorses[val] = appConfig.venueHorses[current];
+                            delete appConfig.venueHorses[current];
+                        }
                         appConfig[key][idx] = val;
                     }
                     saveStorage();
@@ -2280,6 +2436,9 @@
                 confirmText: 'Remove',
                 confirmClass: 'bg-rose-600 text-white',
                 onConfirm: () => {
+                    if (key === 'venues' && appConfig.venueHorses) {
+                        delete appConfig.venueHorses[current];
+                    }
                     appConfig[key].splice(idx, 1);
                     if (key === 'archers' && !appConfig.archers.includes(appConfig.activeArcher)) {
                         appConfig.activeArcher = appConfig.archers[0];
@@ -2382,7 +2541,14 @@
 
                         runs.forEach(r => {
                             if (r.venue && !appConfig.venues.includes(r.venue)) appConfig.venues.push(r.venue);
-                            if (r.horse && !appConfig.horses.includes(r.horse)) appConfig.horses.push(r.horse);
+                            if (r.horse) {
+                                if (!appConfig.horses.includes(r.horse)) appConfig.horses.push(r.horse);
+                                ensureVenueHorsesMap();
+                                const targetVenue = r.venue || appConfig.venues[0];
+                                if (targetVenue && !appConfig.venueHorses[targetVenue].includes(r.horse)) {
+                                    appConfig.venueHorses[targetVenue].push(r.horse);
+                                }
+                            }
                             if (r.track && !appConfig.tracks.includes(r.track)) appConfig.tracks.push(r.track);
                             if (r.archer && !appConfig.archers.includes(r.archer)) appConfig.archers.push(r.archer);
                             if (r.bow && !appConfig.bows.some(b => b.name === r.bow)) {
