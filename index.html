@@ -1482,7 +1482,7 @@
             }
             if (list) {
                 list.innerHTML = appState.archers.map(a => `
-                    <button type="button" onclick="selectArcher('${escapeHtml(a)}')" class="w-full px-3 py-2 text-left text-xs flex items-center justify-between hover:bg-purple-50 ${a === selectedArcher ? 'font-extrabold text-purple-700 bg-purple-50/70' : 'font-semibold text-slate-700'}">
+                    <button type="button" data-archer="${escapeHtml(a)}" onclick="selectArcher(this.dataset.archer)" class="w-full px-3 py-2 text-left text-xs flex items-center justify-between hover:bg-purple-50 ${a === selectedArcher ? 'font-extrabold text-purple-700 bg-purple-50/70' : 'font-semibold text-slate-700'}">
                         <span class="truncate">${escapeHtml(a)}</span>
                         ${a === selectedArcher ? '<i class="fa-solid fa-check text-[10px] text-purple-600"></i>' : ''}
                     </button>
@@ -1964,9 +1964,9 @@
                     const active = t === selectedHitTarget;
                     const cStyle = getArrowColorStyle(t);
                     if (cStyle) {
-                        return `<button type="button" onclick="selectHitTargetType('${escapeHtml(t)}')" style="${cStyle.inlineStyle}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${active ? 'ring-2 ring-purple-600 ring-offset-1 scale-[1.02]' : 'opacity-85 hover:opacity-100'}">${escapeHtml(t)}</button>`;
+                        return `<button type="button" data-val="${escapeHtml(t)}" onclick="selectHitTargetType(this.dataset.val)" style="${cStyle.inlineStyle}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${active ? 'ring-2 ring-purple-600 ring-offset-1 scale-[1.02]' : 'opacity-85 hover:opacity-100'}">${escapeHtml(t)}</button>`;
                     }
-                    return `<button type="button" onclick="selectHitTargetType('${escapeHtml(t)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-purple-600 text-white border-purple-700 shadow-2xs' : 'bg-white text-slate-700 border-purple-200 hover:bg-purple-50'}">${escapeHtml(t)}</button>`;
+                    return `<button type="button" data-val="${escapeHtml(t)}" onclick="selectHitTargetType(this.dataset.val)" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-purple-600 text-white border-purple-700 shadow-2xs' : 'bg-white text-slate-700 border-purple-200 hover:bg-purple-50'}">${escapeHtml(t)}</button>`;
                 }).join('');
             }
 
@@ -1974,38 +1974,44 @@
         }
 
         function updateSessionSummaryBar() {
+            const sessionLine = document.getElementById('summary-session-line');
+            const gearLine = document.getElementById('summary-gear-line');
+            const homeSetupList = document.getElementById('home-active-setup-list');
+
             const isStanding = selectedCourse === 'Standing';
-            const mountText = isStanding ? `Standing (${selectedDistance})` : (selectedHorse || 'No Horse');
-            const line1 = `${selectedStable} · ${selectedCourse} · ${mountText}`;
-            const gearParts = [selectedEvent, selectedBow, selectedQuiver, selectedArrow].filter(Boolean);
-            const line2 = gearParts.join(' · ');
+            const mountText = isStanding ? `Standing (${selectedDistance})` : (selectedHorse || 'No horse');
+            if (sessionLine) sessionLine.innerText = `${selectedStable} · ${selectedCourse} · ${mountText}`;
+            if (gearLine) gearLine.innerText = `${selectedEvent} · ${selectedBow} · ${selectedQuiver || 'No quiver'} · ${selectedArrow}`;
 
-            const s1 = document.getElementById('summary-session-line');
-            const s2 = document.getElementById('summary-gear-line');
-            if (s1) s1.innerText = line1;
-            if (s2) s2.innerText = line2;
+            if (homeSetupList) {
+                const mountIcon = isStanding
+                    ? `<i class="fa-solid fa-bullseye text-emerald-600 text-xs"></i>`
+                    : `<i class="fa-solid fa-horse-head text-purple-600 text-xs"></i>`;
 
-            const homePreview = document.getElementById('home-active-setup-list');
-            if (homePreview) {
-                const mountWithIcon = isStanding
-                    ? `<span class="inline-flex items-center gap-1"><i class="fa-solid fa-ruler-horizontal text-[11px] text-purple-600/80"></i>${escapeHtml(mountText)}</span>`
-                    : `<span class="inline-flex items-center gap-1"><i class="fa-solid fa-horse-head text-[11px] text-purple-600/80"></i>${escapeHtml(mountText)}</span>`;
+                const renderSetupChip = (text, fallbackCls) => {
+                    const cStyle = getArrowColorStyle(text);
+                    if (cStyle) {
+                        return `<span style="${cStyle.inlineStyle}" class="px-2 py-0.5 rounded-lg border font-extrabold text-[11px]">${escapeHtml(text)}</span>`;
+                    }
+                    return `<span class="${fallbackCls}">${escapeHtml(text)}</span>`;
+                };
 
-                const equipItems = [selectedBow, selectedQuiver, selectedArrow].filter(Boolean).map(item => {
-                    const cStyle = getArrowColorStyle(item);
-                    return cStyle
-                        ? `<span style="${cStyle.inlineStyle}" class="px-2 py-0.5 rounded-md border font-extrabold text-[11px]">${escapeHtml(item)}</span>`
-                        : `<span>${escapeHtml(item)}</span>`;
-                });
-
-                homePreview.innerHTML = `
+                homeSetupList.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-slate-500 font-semibold shrink-0">Track & Mount</span>
-                        <span class="text-purple-900 font-extrabold text-right inline-flex items-center gap-1 flex-wrap justify-end">${escapeHtml(selectedStable)} · ${escapeHtml(selectedCourse)} · ${mountWithIcon}</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Venue & Event</span>
+                        <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(selectedStable)} · ${escapeHtml(selectedEvent)}</span>
                     </div>
-                    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-purple-100">
-                        <span class="text-slate-500 font-semibold shrink-0">Equipment</span>
-                        <span class="text-slate-800 font-bold flex items-center gap-1.5 flex-wrap justify-end">${equipItems.join(' · ')}</span>
+                    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-purple-200/60">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Track & Mount</span>
+                        <span class="text-xs font-extrabold text-purple-900 inline-flex items-center gap-1.5 truncate">${mountIcon} <span>${escapeHtml(selectedCourse)} · ${escapeHtml(mountText)}</span></span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-purple-200/60 flex-wrap">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Gear</span>
+                        <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                            ${renderSetupChip(selectedBow, 'px-2 py-0.5 rounded-lg bg-white border border-purple-200 text-[11px] font-bold text-slate-800')}
+                            ${selectedQuiver ? renderSetupChip(selectedQuiver, 'px-2 py-0.5 rounded-lg bg-white border border-purple-200 text-[11px] font-bold text-slate-800') : ''}
+                            ${renderSetupChip(selectedArrow, 'px-2 py-0.5 rounded-lg bg-white border border-purple-200 text-[11px] font-bold text-slate-800')}
+                        </div>
                     </div>
                 `;
             }
@@ -2972,17 +2978,17 @@
             renderManagePanel();
         };
 
-        function buildCollapsibleManageCard(key, title, countLabel, addLabel, addOnclick, bodyHtml) {
+        function buildCollapsibleManageCard(key, title, countLabel, addLabel, addType, bodyHtml) {
             const isOpen = Boolean(expandedManageSubCards[key]);
             return `
                 <div class="bg-slate-50 border border-slate-200/80 rounded-2xl overflow-hidden">
                     <div class="p-3 flex items-center justify-between gap-2">
-                        <button type="button" onclick="toggleManageSubCard('${escapeHtml(key)}')" class="flex items-center gap-2 text-left min-w-0 flex-1">
+                        <button type="button" data-key="${escapeHtml(key)}" onclick="toggleManageSubCard(this.dataset.key)" class="flex items-center gap-2 text-left min-w-0 flex-1">
                             <i class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform ${isOpen ? 'rotate-90' : ''}"></i>
                             <span class="text-xs font-extrabold text-purple-950 truncate">${escapeHtml(title)}</span>
                             <span class="text-[11px] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full shrink-0">${escapeHtml(countLabel)}</span>
                         </button>
-                        <button type="button" onclick="expandedManageSubCards['${escapeHtml(key)}']=true; ${addOnclick}" class="text-xs font-bold text-purple-700 shrink-0">${escapeHtml(addLabel)}</button>
+                        <button type="button" data-key="${escapeHtml(key)}" data-type="${escapeHtml(addType)}" onclick="expandedManageSubCards[this.dataset.key]=true; quickAddPrompt(this.dataset.type)" class="text-xs font-bold text-purple-700 shrink-0">${escapeHtml(addLabel)}</button>
                     </div>
                     <div class="${isOpen ? '' : 'hidden'} px-3 pb-3 pt-2 border-t border-slate-200/70 space-y-2">
                         ${bodyHtml}
@@ -2999,7 +3005,7 @@
                 const archersBody = `
                     <div class="flex flex-wrap gap-1.5">
                         ${appState.archers.map(a => `
-                            <button type="button" onclick="openEditItemModal('archer', '${escapeHtml(a)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                            <button type="button" data-val="${escapeHtml(a)}" onclick="openEditItemModal('archer', this.dataset.val)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
                                 <span>${escapeHtml(a)}</span>
                                 <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
                             </button>
@@ -3011,7 +3017,7 @@
                         ${appState.bows.map(b => {
                             const cStyle = getArrowColorStyle(b);
                             return `
-                                <button type="button" onclick="openEditItemModal('bow', '${escapeHtml(b)}')" ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="px-3 py-1.5 rounded-xl ${cStyle ? 'border font-extrabold' : 'bg-white border border-slate-200 text-slate-700 font-bold'} text-xs hover:border-purple-300 flex items-center gap-1.5">
+                                <button type="button" data-val="${escapeHtml(b)}" onclick="openEditItemModal('bow', this.dataset.val)" ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="px-3 py-1.5 rounded-xl ${cStyle ? 'border font-extrabold' : 'bg-white border border-slate-200 text-slate-700 font-bold'} text-xs hover:border-purple-300 flex items-center gap-1.5">
                                     <span>${escapeHtml(b)}</span>
                                     <i class="fa-solid fa-pen text-[9px] opacity-70"></i>
                                 </button>
@@ -3024,7 +3030,7 @@
                         ${appState.quivers.map(q => {
                             const cStyle = getArrowColorStyle(q);
                             return `
-                                <button type="button" onclick="openEditItemModal('quiver', '${escapeHtml(q)}')" ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="px-3 py-1.5 rounded-xl ${cStyle ? 'border font-extrabold' : 'bg-white border border-slate-200 text-slate-700 font-bold'} text-xs hover:border-purple-300 flex items-center gap-1.5">
+                                <button type="button" data-val="${escapeHtml(q)}" onclick="openEditItemModal('quiver', this.dataset.val)" ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="px-3 py-1.5 rounded-xl ${cStyle ? 'border font-extrabold' : 'bg-white border border-slate-200 text-slate-700 font-bold'} text-xs hover:border-purple-300 flex items-center gap-1.5">
                                     <span>${escapeHtml(q)}</span>
                                     <i class="fa-solid fa-pen text-[9px] opacity-70"></i>
                                 </button>
@@ -3038,7 +3044,7 @@
                         ${appState.arrows.map(a => {
                             const cStyle = getArrowColorStyle(a);
                             return `
-                                <button type="button" onclick="openEditItemModal('arrow', '${escapeHtml(a)}')" ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="px-3 py-1.5 rounded-xl ${cStyle ? 'border font-extrabold' : 'bg-white border border-slate-200 text-slate-700 font-bold'} text-xs hover:border-purple-300 flex items-center gap-1.5">
+                                <button type="button" data-val="${escapeHtml(a)}" onclick="openEditItemModal('arrow', this.dataset.val)" ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="px-3 py-1.5 rounded-xl ${cStyle ? 'border font-extrabold' : 'bg-white border border-slate-200 text-slate-700 font-bold'} text-xs hover:border-purple-300 flex items-center gap-1.5">
                                     <span>${escapeHtml(a)}</span>
                                     <i class="fa-solid fa-pen text-[9px] opacity-70"></i>
                                 </button>
@@ -3048,10 +3054,10 @@
                 `;
 
                 panel.innerHTML = [
-                    buildCollapsibleManageCard('archers', 'Archers', `${appState.archers.length}`, '+ Add', "quickAddPrompt('archer')", archersBody),
-                    buildCollapsibleManageCard('bows', 'Bows', `${appState.bows.length}`, '+ Add', "quickAddPrompt('bow')", bowsBody),
-                    buildCollapsibleManageCard('quivers', 'Quivers', `${appState.quivers.length}`, '+ Add', "quickAddPrompt('quiver')", quiversBody),
-                    buildCollapsibleManageCard('arrows', 'Arrows & Fletching', `${appState.arrows.length}`, '+ Add', "quickAddPrompt('arrow')", arrowsBody)
+                    buildCollapsibleManageCard('archers', 'Archers', `${appState.archers.length}`, '+ Add', 'archer', archersBody),
+                    buildCollapsibleManageCard('bows', 'Bows', `${appState.bows.length}`, '+ Add', 'bow', bowsBody),
+                    buildCollapsibleManageCard('quivers', 'Quivers', `${appState.quivers.length}`, '+ Add', 'quiver', quiversBody),
+                    buildCollapsibleManageCard('arrows', 'Arrows & Fletching', `${appState.arrows.length}`, '+ Add', 'arrow', arrowsBody)
                 ].join('');
                 return;
             }
@@ -3061,7 +3067,7 @@
                 const venuesBody = `
                     <div class="flex flex-wrap gap-1.5">
                         ${venuesList.map(st => `
-                            <button type="button" onclick="openEditItemModal('stable', '${escapeHtml(st)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                            <button type="button" data-val="${escapeHtml(st)}" onclick="openEditItemModal('stable', this.dataset.val)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
                                 <span>${escapeHtml(st)}</span>
                                 <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
                             </button>
@@ -3071,7 +3077,7 @@
                 const eventsBody = `
                     <div class="flex flex-wrap gap-1.5">
                         ${appState.events.map(ev => `
-                            <button type="button" onclick="openEditItemModal('event', '${escapeHtml(ev)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                            <button type="button" data-val="${escapeHtml(ev)}" onclick="openEditItemModal('event', this.dataset.val)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
                                 <span>${escapeHtml(ev)}</span>
                                 <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
                             </button>
@@ -3080,8 +3086,8 @@
                 `;
 
                 panel.innerHTML = [
-                    buildCollapsibleManageCard('venues', 'Venues', `${venuesList.length}`, '+ Add', "quickAddPrompt('stable')", venuesBody),
-                    buildCollapsibleManageCard('events', 'Events & Sessions', `${appState.events.length}`, '+ Add', "quickAddPrompt('event')", eventsBody)
+                    buildCollapsibleManageCard('venues', 'Venues', `${venuesList.length}`, '+ Add', 'stable', venuesBody),
+                    buildCollapsibleManageCard('events', 'Events & Sessions', `${appState.events.length}`, '+ Add', 'event', eventsBody)
                 ].join('');
                 return;
             }
@@ -3091,7 +3097,7 @@
                 const tracksBody = `
                     <div class="flex flex-wrap gap-1.5">
                         ${tracksList.map(c => `
-                            <button type="button" onclick="openEditItemModal('course', '${escapeHtml(c)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                            <button type="button" data-val="${escapeHtml(c)}" onclick="openEditItemModal('course', this.dataset.val)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
                                 <span>${escapeHtml(c)}</span>
                                 <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
                             </button>
@@ -3103,7 +3109,7 @@
                         ${appState.hitTargets.map(t => {
                             const cStyle = getArrowColorStyle(t);
                             return `
-                                <button type="button" onclick="openEditItemModal('hitTarget', '${escapeHtml(t)}')" ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="px-3 py-1.5 rounded-xl ${cStyle ? 'border font-extrabold' : 'bg-white border border-slate-200 text-slate-700 font-bold'} text-xs hover:border-purple-300 flex items-center gap-1.5">
+                                <button type="button" data-val="${escapeHtml(t)}" onclick="openEditItemModal('hitTarget', this.dataset.val)" ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="px-3 py-1.5 rounded-xl ${cStyle ? 'border font-extrabold' : 'bg-white border border-slate-200 text-slate-700 font-bold'} text-xs hover:border-purple-300 flex items-center gap-1.5">
                                     <span>${escapeHtml(t)}</span>
                                     <i class="fa-solid fa-pen text-[9px] opacity-70"></i>
                                 </button>
@@ -3113,8 +3119,8 @@
                 `;
 
                 panel.innerHTML = [
-                    buildCollapsibleManageCard('tracks', 'Tracks', `${tracksList.length}`, '+ Add', "quickAddPrompt('course')", tracksBody),
-                    buildCollapsibleManageCard('otherTargets', 'Other Targets', `${appState.hitTargets.length}`, '+ Add', "quickAddPrompt('hitTarget')", targetsBody)
+                    buildCollapsibleManageCard('tracks', 'Tracks', `${tracksList.length}`, '+ Add', 'course', tracksBody),
+                    buildCollapsibleManageCard('otherTargets', 'Other Targets', `${appState.hitTargets.length}`, '+ Add', 'hitTarget', targetsBody)
                 ].join('');
                 return;
             }
@@ -3128,16 +3134,16 @@
                         return `
                             <div class="bg-slate-50 border border-slate-200/80 rounded-2xl overflow-hidden">
                                 <div class="p-3 flex items-center justify-between gap-2">
-                                    <button type="button" onclick="toggleManageStableHorses('${escapeHtml(st)}')" class="flex items-center gap-2 text-left min-w-0 flex-1">
+                                    <button type="button" data-venue="${escapeHtml(st)}" onclick="toggleManageStableHorses(this.dataset.venue)" class="flex items-center gap-2 text-left min-w-0 flex-1">
                                         <i class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform ${isOpen ? 'rotate-90' : ''}"></i>
                                         <span class="text-xs font-extrabold text-purple-950 truncate">${escapeHtml(st)}</span>
                                         <span class="text-[11px] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full shrink-0">${horses.length} horse${horses.length === 1 ? '' : 's'}</span>
                                     </button>
-                                    <button type="button" onclick="selectedStable='${escapeHtml(st)}'; expandedManageStables['${escapeHtml(st)}']=true; quickAddPrompt('horse')" class="text-xs font-bold text-purple-700 shrink-0">+ Add</button>
+                                    <button type="button" data-venue="${escapeHtml(st)}" onclick="selectedStable=this.dataset.venue; expandedManageStables[this.dataset.venue]=true; quickAddPrompt('horse')" class="text-xs font-bold text-purple-700 shrink-0">+ Add</button>
                                 </div>
                                 <div class="${isOpen ? '' : 'hidden'} px-3 pb-3 pt-2 border-t border-slate-200/70 flex flex-wrap gap-1.5">
                                     ${horses.map(h => `
-                                        <button type="button" onclick="selectedStable='${escapeHtml(st)}'; openEditItemModal('horse', '${escapeHtml(h)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                                        <button type="button" data-venue="${escapeHtml(st)}" data-val="${escapeHtml(h)}" onclick="selectedStable=this.dataset.venue; openEditItemModal('horse', this.dataset.val)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
                                             <span>${escapeHtml(h)}</span>
                                             <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
                                         </button>
@@ -3150,7 +3156,7 @@
                 const standingBody = `
                     <div class="flex flex-wrap gap-1.5">
                         ${appState.standingDistances.map(d => `
-                            <button type="button" onclick="openEditItemModal('distance', '${escapeHtml(d)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                            <button type="button" data-val="${escapeHtml(d)}" onclick="openEditItemModal('distance', this.dataset.val)" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
                                 <span>${escapeHtml(d)}</span>
                                 <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
                             </button>
@@ -3166,7 +3172,7 @@
                         </div>
                         ${horsesGroupsHtml}
                     </div>
-                    ${buildCollapsibleManageCard('standingDistances', 'Standing Distances', `${appState.standingDistances.length}`, '+ Add', "quickAddPrompt('distance')", standingBody)}
+                    ${buildCollapsibleManageCard('standingDistances', 'Standing Distances', `${appState.standingDistances.length}`, '+ Add', 'distance', standingBody)}
                 `;
             }
         }
