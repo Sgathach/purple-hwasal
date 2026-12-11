@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#482e7c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Purple Hwasal">
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Purple Hwasal","short_name":"Purple Hwasal","start_url":".","display":"standalone","background_color":"#482e7c","theme_color":"#482e7c"}'>
     <title>Purple Hwasal — Mounted &amp; Traditional Archery Tracker</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2289,6 +2294,55 @@
         }
 
         // Backups & CSV
+        function normalizeGearArray(arr, defaultColor, defaultBorder) {
+            if (!Array.isArray(arr)) return null;
+            const palette = [
+                { color: 'rgba(147,51,234,0.70)', border: '#7e22ce', twoTone: false },
+                { color: 'rgba(20,184,166,0.70)', border: '#0d9488', twoTone: false },
+                { color: 'rgba(249,115,22,0.70)', border: '#ea580c', twoTone: false },
+                { color: 'rgba(14,165,233,0.70)', border: '#0284c7', twoTone: false }
+            ];
+            return arr.map((item, idx) => {
+                if (typeof item === 'string') {
+                    const pick = palette[idx % palette.length];
+                    return { name: item, color: defaultColor || pick.color, border: defaultBorder || pick.border, twoTone: false };
+                }
+                return {
+                    name: item.name || item.label || String(item),
+                    color: item.color || defaultColor || palette[idx % palette.length].color,
+                    border: item.border || defaultBorder || palette[idx % palette.length].border,
+                    twoTone: Boolean(item.twoTone)
+                };
+            });
+        }
+
+        function migrateLegacyConfig(rawCfg) {
+            if (!rawCfg || typeof rawCfg !== 'object') return {};
+            const migrated = Object.assign({}, rawCfg);
+
+            // Map legacy field names (e.g., stables -> venues, standingDistances -> distances)
+            if (Array.isArray(rawCfg.stables) && !Array.isArray(rawCfg.venues)) {
+                migrated.venues = rawCfg.stables;
+            }
+            if (Array.isArray(rawCfg.standingDistances) && !Array.isArray(rawCfg.distances)) {
+                migrated.distances = rawCfg.standingDistances;
+            }
+            if (Array.isArray(rawCfg.sessionTypes) && !Array.isArray(rawCfg.events)) {
+                migrated.events = rawCfg.sessionTypes;
+            }
+
+            // Normalize bows, quivers, and arrows if stored as plain strings in older backups
+            if (Array.isArray(rawCfg.bows)) migrated.bows = normalizeGearArray(rawCfg.bows);
+            if (Array.isArray(rawCfg.quivers)) migrated.quivers = normalizeGearArray(rawCfg.quivers);
+            if (Array.isArray(rawCfg.arrows)) migrated.arrows = normalizeGearArray(rawCfg.arrows);
+
+            // Ensure activeArcher is valid
+            if (Array.isArray(migrated.archers) && migrated.archers.length > 0 && !migrated.archers.includes(migrated.activeArcher)) {
+                migrated.activeArcher = migrated.archers[0];
+            }
+            return migrated;
+        }
+
         function exportBackupJson() {
             const blob = new Blob([JSON.stringify({ appConfig, runs }, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
@@ -2305,13 +2359,50 @@
             reader.onload = (e) => {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (parsed.appConfig) appConfig = Object.assign({}, DEFAULT_CONFIG, parsed.appConfig);
-                    if (Array.isArray(parsed.runs)) runs = parsed.runs;
+                    // Support backups wrapped in appConfig, config, settings, or stored at root level
+                    const rawCfg = parsed.appConfig || parsed.config || parsed.settings || parsed;
+                    const migratedCfg = migrateLegacyConfig(rawCfg);
+
+                    // Merge only valid known keys onto DEFAULT_CONFIG
+                    Object.keys(DEFAULT_CONFIG).forEach(k => {
+                        if (migratedCfg[k] !== undefined && migratedCfg[k] !== null) {
+                            appConfig[k] = migratedCfg[k];
+                        }
+                    });
+
+                    // Also extract any unique venues, horses, bows, quivers, arrows, tracks from the runs themselves
+                    const incomingRuns = Array.isArray(parsed.runs) ? parsed.runs : (Array.isArray(parsed.logs) ? parsed.logs : null);
+                    if (incomingRuns) {
+                        runs = incomingRuns.map(r => ({
+                            ...r,
+                            discipline: r.discipline || (r.mode === 'standing' ? 'ground' : (r.mode || 'horseback')),
+                            hand: r.hand || 'RH',
+                            archer: r.archer || appConfig.activeArcher
+                        }));
+
+                        runs.forEach(r => {
+                            if (r.venue && !appConfig.venues.includes(r.venue)) appConfig.venues.push(r.venue);
+                            if (r.horse && !appConfig.horses.includes(r.horse)) appConfig.horses.push(r.horse);
+                            if (r.track && !appConfig.tracks.includes(r.track)) appConfig.tracks.push(r.track);
+                            if (r.archer && !appConfig.archers.includes(r.archer)) appConfig.archers.push(r.archer);
+                            if (r.bow && !appConfig.bows.some(b => b.name === r.bow)) {
+                                appConfig.bows.push({ name: r.bow, color: 'rgba(147,51,234,0.70)', border: '#7e22ce', twoTone: false });
+                            }
+                            if (r.quiver && !appConfig.quivers.some(q => q.name === r.quiver)) {
+                                appConfig.quivers.push({ name: r.quiver, color: 'rgba(20,184,166,0.70)', border: '#0d9488', twoTone: false });
+                            }
+                            if (r.arrows && !appConfig.arrows.some(a => a.name === r.arrows)) {
+                                appConfig.arrows.push({ name: r.arrows, color: 'rgba(249,115,22,0.70)', border: '#ea580c', twoTone: false });
+                            }
+                        });
+                    }
+
                     saveStorage();
                     populateDropdowns();
                     renderManageAccordions();
                     renderHome();
-                    showToast('Backup restored!');
+                    updateSessionSummary();
+                    showToast('Backup & gear restored!');
                 } catch (err) {
                     showToast('Invalid backup file');
                 }
