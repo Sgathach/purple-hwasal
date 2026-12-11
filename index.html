@@ -231,7 +231,7 @@
                             </label>
                             <button type="button" onclick="quickAddOption('venues', 'log-venue', 'New Venue')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
                         </div>
-                        <select id="log-venue" onchange="populateHorseDropdown(); updateSessionSummary();" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900"></select>
+                        <select id="log-venue" onchange="populateHorseDropdown(); populateTrackDropdown(); handleHbTrackChange(); updateSessionSummary();" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900"></select>
                     </div>
 
                     <!-- Discipline-Specific Fields: Horseback -->
@@ -939,6 +939,11 @@
             venues: ['Venue 1', 'Venue 2'],
             events: ['Normal Training', 'Competition', 'Clinic / Workshop'],
             tracks: ['IHAA Tower 90', 'IHAA Raid 233', 'IHAA Raid 234', 'Circle Track', 'Hunt Track'],
+            venueTracks: {
+                'IHAA': ['IHAA Tower 90', 'IHAA Raid 233', 'IHAA Raid 234'],
+                'Venue 1': ['Circle Track'],
+                'Venue 2': ['Hunt Track']
+            },
             targets: ['5pt Target', '145m Hit/Miss', 'Drum', 'Qabaq', 'Small Ball', 'Moving Target'],
             horses: ['Horse 1', 'Horse 2'],
             venueHorses: {
@@ -1101,6 +1106,35 @@
             }
         }
 
+        function ensureVenueTracksMap() {
+            if (!appConfig.venueTracks || typeof appConfig.venueTracks !== 'object') {
+                appConfig.venueTracks = {};
+            }
+            const flatTracks = Array.isArray(appConfig.tracks) && appConfig.tracks.length
+                ? [...appConfig.tracks]
+                : ['IHAA Tower 90', 'IHAA Raid 233', 'IHAA Raid 234'];
+
+            if (!Array.isArray(appConfig.venueTracks['IHAA'])) {
+                appConfig.venueTracks['IHAA'] = flatTracks.filter(t => isIhaaTrackName(t));
+            }
+            const nonIhaa = flatTracks.filter(t => !isIhaaTrackName(t));
+            const venues = appConfig.venues || [];
+            venues.forEach((v, idx) => {
+                if (!Array.isArray(appConfig.venueTracks[v])) {
+                    appConfig.venueTracks[v] = idx === 0 ? [...nonIhaa] : [];
+                }
+            });
+
+            // Keep flat tracks list synced with IHAA + all venue tracks
+            const allTracks = new Set(appConfig.venueTracks['IHAA'] || []);
+            venues.forEach(v => {
+                (appConfig.venueTracks[v] || []).forEach(t => allTracks.add(t));
+            });
+            if (allTracks.size > 0) {
+                appConfig.tracks = Array.from(allTracks);
+            }
+        }
+
         function loadStorage() {
             try {
                 const savedCfg = localStorage.getItem(STORAGE_CONFIG_KEY);
@@ -1113,6 +1147,7 @@
                     }
                 }
                 ensureVenueHorsesMap();
+                ensureVenueTracksMap();
                 const savedRuns = localStorage.getItem(STORAGE_RUNS_KEY);
                 if (savedRuns) {
                     runs = JSON.parse(savedRuns);
@@ -1122,6 +1157,7 @@
                 }
             } catch (e) {
                 ensureVenueHorsesMap();
+                ensureVenueTracksMap();
                 runs = JSON.parse(JSON.stringify(SAMPLE_RUNS));
             }
         }
@@ -1248,7 +1284,7 @@
 
             fillSimple('log-event', appConfig.events);
             fillSimple('log-venue', appConfig.venues);
-            fillSimple('hb-track', appConfig.tracks);
+            populateTrackDropdown();
             populateHorseDropdown();
             fillSimple('gr-dist', appConfig.distances);
             fillSimple('gr-target', appConfig.targets);
@@ -1264,6 +1300,20 @@
             document.getElementById('hb-other-target-wrap').innerHTML = non5pt.map(t => `
                 <button type="button" onclick="selectHbOtherTarget('${t}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${t === hbOtherTarget ? 'bg-purple-600 text-white' : 'bg-white border border-purple-200 text-slate-700'}">${t}</button>
             `).join('');
+        }
+
+        function populateTrackDropdown() {
+            ensureVenueTracksMap();
+            const el = document.getElementById('hb-track');
+            if (!el) return;
+            const venue = document.getElementById('log-venue')?.value || appConfig.venues[0];
+            const ihaaList = appConfig.venueTracks['IHAA'] || [];
+            const venueList = appConfig.venueTracks[venue] || [];
+            const combined = Array.from(new Set([...ihaaList, ...venueList]));
+            const list = combined.length ? combined : appConfig.tracks;
+            const prev = el.value;
+            el.innerHTML = list.map(v => `<option value="${v}">${v}</option>`).join('');
+            if (list.includes(prev)) el.value = prev;
         }
 
         function populateHorseDropdown() {
@@ -1296,9 +1346,22 @@
                         }
                         ensureVenueHorsesMap();
                         saveStorage();
+                    } else if (configKey === 'tracks') {
+                        ensureVenueTracksMap();
+                        const group = isIhaaTrackName(val)
+                            ? 'IHAA'
+                            : (document.getElementById('log-venue')?.value || appConfig.venues[0]);
+                        if (!appConfig.venueTracks[group].includes(val)) {
+                            appConfig.venueTracks[group].push(val);
+                        }
+                        ensureVenueTracksMap();
+                        saveStorage();
                     } else if (!appConfig[configKey].includes(val)) {
                         appConfig[configKey].push(val);
-                        if (configKey === 'venues') ensureVenueHorsesMap();
+                        if (configKey === 'venues') {
+                            ensureVenueHorsesMap();
+                            ensureVenueTracksMap();
+                        }
                         saveStorage();
                     }
                     populateDropdowns();
@@ -1965,9 +2028,13 @@
                 return;
             }
             const r = runs[0];
-            openLogWithMode(r.discipline);
-            if (r.hand) setRunHand(r.hand);
-            if (r.venue && appConfig.venues.includes(r.venue)) document.getElementById('log-venue').value = r.venue;
+            openLogWithMode(r.discipline || 'horseback');
+            setRunHand(r.hand || 'RH');
+            if (r.venue && appConfig.venues.includes(r.venue)) {
+                document.getElementById('log-venue').value = r.venue;
+                populateHorseDropdown();
+                populateTrackDropdown();
+            }
             if (r.event && appConfig.events.includes(r.event)) document.getElementById('log-event').value = r.event;
             if (r.bow) {
                 document.getElementById('log-bow').value = r.bow;
@@ -2209,7 +2276,7 @@
                 { key: 'events', label: 'Events / Session Types', isGear: false }
             ],
             tracks_targets: [
-                { key: 'tracks', label: 'Tracks', isGear: false },
+                { key: 'tracksByGroup', label: 'Tracks by IHAA / Venue', isGroupTracks: true },
                 { key: 'targets', label: 'Targets', isGear: false }
             ],
             horses_standing: [
@@ -2230,9 +2297,51 @@
 
         function renderManageAccordions() {
             ensureVenueHorsesMap();
+            ensureVenueTracksMap();
             const groups = MANAGE_GROUPS[activeManageCat] || [];
             const container = document.getElementById('manage-accordions-list');
             container.innerHTML = groups.map(g => {
+                if (g.isGroupTracks) {
+                    const trackGroups = ['IHAA', ...(appConfig.venues || [])];
+                    return trackGroups.map((grp, gIdx) => {
+                        const grpTracks = appConfig.venueTracks[grp] || [];
+                        const accBodyId = `macc-vt-body-${gIdx}`;
+                        const accChevId = `macc-vt-chev-${gIdx}`;
+                        const safeGrp = grp.replace(/'/g, "\\'");
+                        const badgeIcon = grp === 'IHAA'
+                            ? '<i class="fa-solid fa-award text-purple-600 text-xs shrink-0"></i>'
+                            : '<i class="fa-solid fa-route text-purple-600 text-xs shrink-0"></i>';
+                        const trackRows = grpTracks.length ? grpTracks.map((tName, tIdx) => `
+                            <div class="flex items-center justify-between gap-2 bg-purple-50/50 border border-purple-100 rounded-xl px-3 py-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    ${badgeIcon}
+                                    <span class="text-xs font-extrabold text-slate-800 truncate">${tName}</span>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button type="button" onclick="renameGroupTrack('${safeGrp}', ${tIdx})" class="text-[11px] font-bold text-purple-700 hover:underline">Rename</button>
+                                    <button type="button" onclick="deleteGroupTrack('${safeGrp}', ${tIdx})" class="text-[11px] font-bold text-rose-500 hover:underline">Delete</button>
+                                </div>
+                            </div>
+                        `).join('') : '<p class="text-[11px] text-slate-400 px-1 py-1">No tracks added for this group yet.</p>';
+
+                        return `
+                            <div class="border border-slate-200/90 rounded-2xl px-3.5 py-2.5 bg-white">
+                                <div class="flex items-center justify-between">
+                                    <button type="button" onclick="toggleDrawer('${accBodyId}', '${accChevId}')" class="flex items-center gap-2 text-left py-1">
+                                        <i id="${accChevId}" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
+                                        <span class="text-xs font-extrabold text-slate-900">${grp === 'IHAA' ? 'IHAA (All Venues)' : grp}</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px] font-extrabold">${grpTracks.length} ${grpTracks.length === 1 ? 'track' : 'tracks'}</span>
+                                    </button>
+                                    <button type="button" onclick="addGroupTrack('${safeGrp}')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add Track</button>
+                                </div>
+                                <div id="${accBodyId}" class="hidden pt-2.5 mt-2 border-t border-slate-100 space-y-1.5">
+                                    ${trackRows}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
                 if (g.isVenueHorses) {
                     const venues = appConfig.venues || [];
                     return venues.map((venue, vIdx) => {
@@ -2258,8 +2367,8 @@
                                 <div class="flex items-center justify-between">
                                     <button type="button" onclick="toggleDrawer('${accBodyId}', '${accChevId}')" class="flex items-center gap-2 text-left py-1">
                                         <i id="${accChevId}" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
-                                        <span class="text-xs font-extrabold text-slate-900">${venue}</span>
-                                        <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px] font-extrabold">${vHorses.length} ${vHorses.length === 1 ? 'horse' : 'horses'}</span>
+                                        <span class="text-xs font-extrabold text-slate-900">${venue} Horses</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px] font-extrabold">${vHorses.length}</span>
                                     </button>
                                     <button type="button" onclick="addVenueHorse('${safeVenue}')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add Horse</button>
                                 </div>
@@ -2274,28 +2383,20 @@
                 const items = appConfig[g.key] || [];
                 const accBodyId = `macc-body-${g.key}`;
                 const accChevId = `macc-chev-${g.key}`;
-                const addFn = g.isGear
-                    ? `quickAddGear('${g.key}', '${g.key === 'bows' ? 'log-bow' : g.key === 'quivers' ? 'log-quiver' : 'log-arrows'}', 'Add ${g.label}')`
-                    : `addManageSimpleItem('${g.key}', '${g.label}')`;
-
-                const rowsHtml = items.map((item, idx) => {
-                    const name = g.isGear ? item.name : item;
-                    const colorDot = g.isGear
-                        ? `<span class="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0" style="background:${item.color};"></span>`
-                        : '';
+                const rowsHtml = items.length ? items.map((item, idx) => {
+                    const label = g.isGear ? item.name : item;
                     return `
                         <div class="flex items-center justify-between gap-2 bg-purple-50/50 border border-purple-100 rounded-xl px-3 py-2">
                             <div class="flex items-center gap-2 min-w-0">
-                                ${colorDot}
-                                <span class="text-xs font-extrabold text-slate-800 truncate">${name}</span>
+                                <span class="text-xs font-extrabold text-slate-800 truncate">${label}</span>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <button type="button" onclick="renameManageItem('${g.key}', ${idx}, ${g.isGear})" class="text-[11px] font-bold text-purple-700 hover:underline">Rename</button>
-                                ${items.length > 1 ? `<button type="button" onclick="deleteManageItem('${g.key}', ${idx})" class="text-[11px] font-bold text-rose-500 hover:underline">Delete</button>` : ''}
+                                <button type="button" onclick="renameManageItem('${g.key}', ${idx}, ${Boolean(g.isGear)})" class="text-[11px] font-bold text-purple-700 hover:underline">Rename</button>
+                                <button type="button" onclick="deleteManageItem('${g.key}', ${idx})" class="text-[11px] font-bold text-rose-500 hover:underline">Delete</button>
                             </div>
                         </div>
                     `;
-                }).join('');
+                }).join('') : '<p class="text-[11px] text-slate-400 px-1 py-1">No items added yet.</p>';
 
                 return `
                     <div class="border border-slate-200/90 rounded-2xl px-3.5 py-2.5 bg-white">
@@ -2303,9 +2404,9 @@
                             <button type="button" onclick="toggleDrawer('${accBodyId}', '${accChevId}')" class="flex items-center gap-2 text-left py-1">
                                 <i id="${accChevId}" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
                                 <span class="text-xs font-extrabold text-slate-900">${g.label}</span>
-                                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-extrabold">${items.length}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px] font-extrabold">${items.length}</span>
                             </button>
-                            <button type="button" onclick="${addFn}; setTimeout(renderManageAccordions, 300);" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
+                            <button type="button" onclick="${g.isGear ? `quickAddGear('${g.key}', 'log-${g.key.slice(0, -1)}', 'Add ${g.label}')` : `addManageSimpleItem('${g.key}', '${g.label}')`}" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
                         </div>
                         <div id="${accBodyId}" class="hidden pt-2.5 mt-2 border-t border-slate-100 space-y-1.5">
                             ${rowsHtml}
@@ -2313,6 +2414,74 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function addGroupTrack(grp) {
+            showCustomDialog({
+                title: grp === 'IHAA' ? 'Add IHAA Track' : `Add Track to ${grp}`,
+                message: grp === 'IHAA'
+                    ? 'Enter IHAA track name (include "IHAA" in the name for IHAA rules):'
+                    : `Enter track name for ${grp}:`,
+                showInput: true,
+                placeholder: grp === 'IHAA' ? 'e.g. IHAA Tower 110' : 'e.g. Forest Track',
+                defaultValue: grp === 'IHAA' ? 'IHAA ' : '',
+                confirmText: 'Add',
+                onConfirm: (val) => {
+                    if (!val) return;
+                    ensureVenueTracksMap();
+                    if (!appConfig.venueTracks[grp].includes(val)) {
+                        appConfig.venueTracks[grp].push(val);
+                    }
+                    ensureVenueTracksMap();
+                    saveStorage();
+                    populateDropdowns();
+                    handleHbTrackChange();
+                    renderManageAccordions();
+                    showToast(`Added "${val}"`);
+                }
+            });
+        }
+
+        function renameGroupTrack(grp, idx) {
+            ensureVenueTracksMap();
+            const current = appConfig.venueTracks[grp][idx];
+            showCustomDialog({
+                title: 'Rename Track',
+                message: `Rename "${current}":`,
+                showInput: true,
+                defaultValue: current,
+                confirmText: 'Save',
+                onConfirm: (val) => {
+                    if (!val) return;
+                    appConfig.venueTracks[grp][idx] = val;
+                    ensureVenueTracksMap();
+                    saveStorage();
+                    populateDropdowns();
+                    handleHbTrackChange();
+                    renderManageAccordions();
+                    showToast('Renamed!');
+                }
+            });
+        }
+
+        function deleteGroupTrack(grp, idx) {
+            ensureVenueTracksMap();
+            const current = appConfig.venueTracks[grp][idx];
+            showCustomDialog({
+                title: 'Remove Track?',
+                message: `Remove "${current}"?`,
+                confirmText: 'Remove',
+                confirmClass: 'bg-rose-600 text-white',
+                onConfirm: () => {
+                    appConfig.venueTracks[grp].splice(idx, 1);
+                    ensureVenueTracksMap();
+                    saveStorage();
+                    populateDropdowns();
+                    handleHbTrackChange();
+                    renderManageAccordions();
+                    showToast('Removed');
+                }
+            });
         }
 
         function addVenueHorse(venue) {
@@ -2388,7 +2557,10 @@
                     if (!val) return;
                     if (!appConfig[key].includes(val)) {
                         appConfig[key].push(val);
-                        if (key === 'venues') ensureVenueHorsesMap();
+                        if (key === 'venues') {
+                            ensureVenueHorsesMap();
+                            ensureVenueTracksMap();
+                        }
                         saveStorage();
                         populateDropdowns();
                         renderManageAccordions();
@@ -2413,9 +2585,15 @@
                         if (key === 'archers' && appConfig.activeArcher === current) {
                             appConfig.activeArcher = val;
                         }
-                        if (key === 'venues' && appConfig.venueHorses && appConfig.venueHorses[current]) {
-                            appConfig.venueHorses[val] = appConfig.venueHorses[current];
-                            delete appConfig.venueHorses[current];
+                        if (key === 'venues') {
+                            if (appConfig.venueHorses && appConfig.venueHorses[current]) {
+                                appConfig.venueHorses[val] = appConfig.venueHorses[current];
+                                delete appConfig.venueHorses[current];
+                            }
+                            if (appConfig.venueTracks && appConfig.venueTracks[current]) {
+                                appConfig.venueTracks[val] = appConfig.venueTracks[current];
+                                delete appConfig.venueTracks[current];
+                            }
                         }
                         appConfig[key][idx] = val;
                     }
@@ -2436,8 +2614,9 @@
                 confirmText: 'Remove',
                 confirmClass: 'bg-rose-600 text-white',
                 onConfirm: () => {
-                    if (key === 'venues' && appConfig.venueHorses) {
-                        delete appConfig.venueHorses[current];
+                    if (key === 'venues') {
+                        if (appConfig.venueHorses) delete appConfig.venueHorses[current];
+                        if (appConfig.venueTracks) delete appConfig.venueTracks[current];
                     }
                     appConfig[key].splice(idx, 1);
                     if (key === 'archers' && !appConfig.archers.includes(appConfig.activeArcher)) {
@@ -2528,6 +2707,10 @@
                             appConfig[k] = migratedCfg[k];
                         }
                     });
+                    if (!migratedCfg.venueHorses) delete appConfig.venueHorses;
+                    if (!migratedCfg.venueTracks) delete appConfig.venueTracks;
+                    ensureVenueHorsesMap();
+                    ensureVenueTracksMap();
 
                     // Also extract any unique venues, horses, bows, quivers, arrows, tracks from the runs themselves
                     const incomingRuns = Array.isArray(parsed.runs) ? parsed.runs : (Array.isArray(parsed.logs) ? parsed.logs : null);
@@ -2540,7 +2723,11 @@
                         }));
 
                         runs.forEach(r => {
-                            if (r.venue && !appConfig.venues.includes(r.venue)) appConfig.venues.push(r.venue);
+                            if (r.venue && !appConfig.venues.includes(r.venue)) {
+                                appConfig.venues.push(r.venue);
+                                ensureVenueHorsesMap();
+                                ensureVenueTracksMap();
+                            }
                             if (r.horse) {
                                 if (!appConfig.horses.includes(r.horse)) appConfig.horses.push(r.horse);
                                 ensureVenueHorsesMap();
@@ -2549,7 +2736,17 @@
                                     appConfig.venueHorses[targetVenue].push(r.horse);
                                 }
                             }
-                            if (r.track && !appConfig.tracks.includes(r.track)) appConfig.tracks.push(r.track);
+                            if (r.track) {
+                                const normalizedTrack = (r.track === 'Tower 90' || r.track === 'Raid 233' || r.track === 'Raid 234')
+                                    ? `IHAA ${r.track}`
+                                    : r.track;
+                                if (!appConfig.tracks.includes(normalizedTrack)) appConfig.tracks.push(normalizedTrack);
+                                ensureVenueTracksMap();
+                                const grp = isIhaaTrackName(normalizedTrack) ? 'IHAA' : (r.venue || appConfig.venues[0]);
+                                if (grp && !appConfig.venueTracks[grp].includes(normalizedTrack)) {
+                                    appConfig.venueTracks[grp].push(normalizedTrack);
+                                }
+                            }
                             if (r.archer && !appConfig.archers.includes(r.archer)) appConfig.archers.push(r.archer);
                             if (r.bow && !appConfig.bows.some(b => b.name === r.bow)) {
                                 appConfig.bows.push({ name: r.bow, color: 'rgba(147,51,234,0.70)', border: '#7e22ce', twoTone: false });
