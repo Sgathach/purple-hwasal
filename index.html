@@ -1075,6 +1075,20 @@
         let activeProgCat = 'ALL';
         let activeHistCat = 'ALL';
         let activeManageCat = 'archers_gear';
+        let currentTab = 'home';
+        let tabNavStack = ['home'];
+        let openManageAccordions = {};
+
+        function toggleManageAccordion(accId, bodyId, chevId) {
+            const drawer = document.getElementById(bodyId);
+            const chev = document.getElementById(chevId);
+            if (!drawer) return;
+            const isHidden = drawer.classList.toggle('hidden');
+            openManageAccordions[accId] = !isHidden;
+            if (chev) {
+                chev.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(90deg)';
+            }
+        }
 
         function getTodayYYMMDD() {
             const d = new Date();
@@ -1219,7 +1233,7 @@
             document.getElementById('custom-modal').classList.add('hidden');
         }
 
-        function switchTab(tab) {
+        function applyTabUI(tab) {
             ['home', 'log', 'progress', 'history', 'manage'].forEach(t => {
                 document.getElementById('tab-' + t).classList.add('hidden');
                 document.getElementById('nav-' + t).className = 'flex flex-col items-center gap-0.5 text-slate-400 font-bold text-[10px]';
@@ -1231,6 +1245,35 @@
             if (tab === 'history') renderHistory();
             if (tab === 'manage') renderManageAccordions();
         }
+
+        function switchTab(tab, fromPopState = false) {
+            if (!fromPopState && tab !== currentTab) {
+                tabNavStack.push(tab);
+                try {
+                    window.history.pushState({ tab }, '', `#${tab}`);
+                } catch (e) {}
+            }
+            currentTab = tab;
+            applyTabUI(tab);
+        }
+
+        window.addEventListener('popstate', (event) => {
+            const modal = document.getElementById('custom-modal');
+            if (modal && !modal.classList.contains('hidden')) {
+                closeCustomModal();
+                try {
+                    window.history.pushState({ tab: currentTab }, '', `#${currentTab}`);
+                } catch (e) {}
+                return;
+            }
+            if (tabNavStack.length > 1) {
+                tabNavStack.pop();
+                const prevTab = tabNavStack[tabNavStack.length - 1] || 'home';
+                switchTab(prevTab, true);
+            } else if (event.state && event.state.tab && event.state.tab !== currentTab) {
+                switchTab(event.state.tab, true);
+            }
+        });
 
         function changeActiveArcher(name) {
             appConfig.activeArcher = name;
@@ -2305,6 +2348,8 @@
                     const trackGroups = ['IHAA', ...(appConfig.venues || [])];
                     return trackGroups.map((grp, gIdx) => {
                         const grpTracks = appConfig.venueTracks[grp] || [];
+                        const accKey = `vt-${grp}`;
+                        const isOpen = Boolean(openManageAccordions[accKey]);
                         const accBodyId = `macc-vt-body-${gIdx}`;
                         const accChevId = `macc-vt-chev-${gIdx}`;
                         const safeGrp = grp.replace(/'/g, "\\'");
@@ -2327,14 +2372,14 @@
                         return `
                             <div class="border border-slate-200/90 rounded-2xl px-3.5 py-2.5 bg-white">
                                 <div class="flex items-center justify-between">
-                                    <button type="button" onclick="toggleDrawer('${accBodyId}', '${accChevId}')" class="flex items-center gap-2 text-left py-1">
-                                        <i id="${accChevId}" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
+                                    <button type="button" onclick="toggleManageAccordion('${accKey.replace(/'/g, "\\'")}', '${accBodyId}', '${accChevId}')" class="flex items-center gap-2 text-left py-1">
+                                        <i id="${accChevId}" style="transform: ${isOpen ? 'rotate(90deg)' : 'rotate(0deg)'};" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
                                         <span class="text-xs font-extrabold text-slate-900">${grp === 'IHAA' ? 'IHAA (All Venues)' : grp}</span>
                                         <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px] font-extrabold">${grpTracks.length} ${grpTracks.length === 1 ? 'track' : 'tracks'}</span>
                                     </button>
                                     <button type="button" onclick="addGroupTrack('${safeGrp}')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add Track</button>
                                 </div>
-                                <div id="${accBodyId}" class="hidden pt-2.5 mt-2 border-t border-slate-100 space-y-1.5">
+                                <div id="${accBodyId}" class="${isOpen ? '' : 'hidden'} pt-2.5 mt-2 border-t border-slate-100 space-y-1.5">
                                     ${trackRows}
                                 </div>
                             </div>
@@ -2346,6 +2391,8 @@
                     const venues = appConfig.venues || [];
                     return venues.map((venue, vIdx) => {
                         const vHorses = appConfig.venueHorses[venue] || [];
+                        const accKey = `vh-${venue}`;
+                        const isOpen = Boolean(openManageAccordions[accKey]);
                         const accBodyId = `macc-vh-body-${vIdx}`;
                         const accChevId = `macc-vh-chev-${vIdx}`;
                         const safeVenue = venue.replace(/'/g, "\\'");
@@ -2365,14 +2412,14 @@
                         return `
                             <div class="border border-slate-200/90 rounded-2xl px-3.5 py-2.5 bg-white">
                                 <div class="flex items-center justify-between">
-                                    <button type="button" onclick="toggleDrawer('${accBodyId}', '${accChevId}')" class="flex items-center gap-2 text-left py-1">
-                                        <i id="${accChevId}" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
+                                    <button type="button" onclick="toggleManageAccordion('${accKey.replace(/'/g, "\\'")}', '${accBodyId}', '${accChevId}')" class="flex items-center gap-2 text-left py-1">
+                                        <i id="${accChevId}" style="transform: ${isOpen ? 'rotate(90deg)' : 'rotate(0deg)'};" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
                                         <span class="text-xs font-extrabold text-slate-900">${venue} Horses</span>
                                         <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px] font-extrabold">${vHorses.length}</span>
                                     </button>
                                     <button type="button" onclick="addVenueHorse('${safeVenue}')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add Horse</button>
                                 </div>
-                                <div id="${accBodyId}" class="hidden pt-2.5 mt-2 border-t border-slate-100 space-y-1.5">
+                                <div id="${accBodyId}" class="${isOpen ? '' : 'hidden'} pt-2.5 mt-2 border-t border-slate-100 space-y-1.5">
                                     ${horseRows}
                                 </div>
                             </div>
@@ -2381,6 +2428,8 @@
                 }
 
                 const items = appConfig[g.key] || [];
+                const accKey = `std-${g.key}`;
+                const isOpen = Boolean(openManageAccordions[accKey]);
                 const accBodyId = `macc-body-${g.key}`;
                 const accChevId = `macc-chev-${g.key}`;
                 const rowsHtml = items.length ? items.map((item, idx) => {
@@ -2401,14 +2450,14 @@
                 return `
                     <div class="border border-slate-200/90 rounded-2xl px-3.5 py-2.5 bg-white">
                         <div class="flex items-center justify-between">
-                            <button type="button" onclick="toggleDrawer('${accBodyId}', '${accChevId}')" class="flex items-center gap-2 text-left py-1">
-                                <i id="${accChevId}" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
+                            <button type="button" onclick="toggleManageAccordion('${accKey}', '${accBodyId}', '${accChevId}')" class="flex items-center gap-2 text-left py-1">
+                                <i id="${accChevId}" style="transform: ${isOpen ? 'rotate(90deg)' : 'rotate(0deg)'};" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
                                 <span class="text-xs font-extrabold text-slate-900">${g.label}</span>
                                 <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px] font-extrabold">${items.length}</span>
                             </button>
                             <button type="button" onclick="${g.isGear ? `quickAddGear('${g.key}', 'log-${g.key.slice(0, -1)}', 'Add ${g.label}')` : `addManageSimpleItem('${g.key}', '${g.label}')`}" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
                         </div>
-                        <div id="${accBodyId}" class="hidden pt-2.5 mt-2 border-t border-slate-100 space-y-1.5">
+                        <div id="${accBodyId}" class="${isOpen ? '' : 'hidden'} pt-2.5 mt-2 border-t border-slate-100 space-y-1.5">
                             ${rowsHtml}
                         </div>
                     </div>
@@ -2417,6 +2466,7 @@
         }
 
         function addGroupTrack(grp) {
+            openManageAccordions[`vt-${grp}`] = true;
             showCustomDialog({
                 title: grp === 'IHAA' ? 'Add IHAA Track' : `Add Track to ${grp}`,
                 message: grp === 'IHAA'
@@ -2485,6 +2535,7 @@
         }
 
         function addVenueHorse(venue) {
+            openManageAccordions[`vh-${venue}`] = true;
             showCustomDialog({
                 title: `Add Horse to ${venue}`,
                 message: 'Enter horse name:',
@@ -2547,6 +2598,7 @@
         }
 
         function addManageSimpleItem(key, label) {
+            openManageAccordions[`std-${key}`] = true;
             showCustomDialog({
                 title: `Add ${label}`,
                 message: 'Enter a new item name:',
@@ -2827,6 +2879,9 @@
         // Initialize App on Window Load
         window.onload = function () {
             loadStorage();
+            try {
+                window.history.replaceState({ tab: 'home' }, '', '#home');
+            } catch (e) {}
             document.getElementById('log-date').value = getTodayYYMMDD();
             populateDropdowns();
             buildRingGrid('hb-rings-grid');
