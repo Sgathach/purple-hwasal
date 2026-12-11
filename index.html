@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Purple Hwasal — Mounted &amp; Traditional Archery Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf8ff;
+            -webkit-tap-highlight-color: transparent;
+            color: #1e293b;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .step-anim {
+            animation: fadeSlide 0.18s ease-out forwards;
+        }
+        select.custom-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%237e22ce' stroke-width='2.4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 0.85rem;
+            padding-right: 2rem;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="pb-24 max-w-md mx-auto min-h-screen flex flex-col">
+
+    <!-- ===================================================== -->
+    <!-- TOP HEADER BAR (Clean: Title + Active Archer Switcher) -->
+    <!-- ===================================================== -->
+    <header class="bg-gradient-to-r from-purple-600 via-violet-600 to-purple-600 text-white px-4 py-3 flex items-center justify-between shadow-sm sticky top-0 z-30">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('home')">
+            <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center border border-white/30 shadow-inner">
+                <i class="fa-solid fa-bullseye text-white text-base"></i>
+            </div>
+            <div>
+                <h1 class="text-sm font-extrabold tracking-tight leading-none">Purple Hwasal</h1>
+                <p class="text-[10px] text-purple-100 font-medium mt-0.5">Aim Higher. Track Further.</p>
+            </div>
+        </div>
+
+        <!-- Active Archer Selector Pill -->
+        <div class="relative flex items-center bg-white/20 hover:bg-white/25 border border-white/30 rounded-full px-3 py-1.5 text-xs font-extrabold transition">
+            <i class="fa-solid fa-user text-[10px] mr-1.5 text-purple-100"></i>
+            <select id="header-archer-select" onchange="changeActiveArcher(this.value)" aria-label="Active Archer" class="bg-transparent text-white font-extrabold text-xs focus:outline-none pr-4 appearance-none cursor-pointer">
+            </select>
+            <i class="fa-solid fa-chevron-down text-[9px] text-purple-100 pointer-events-none -ml-3"></i>
+        </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- MAIN CONTENT CONTAINER                                -->
+    <!-- ===================================================== -->
+    <main class="flex-1 p-4 space-y-4">
+
+        <!-- ================================================= -->
+        <!-- TAB 1: HOME                                       -->
+        <!-- ================================================= -->
+        <section id="tab-home" class="space-y-4 step-anim">
+            <!-- Hero Purple Card with 3 Disciplines + View Progress -->
+            <div class="bg-gradient-to-br from-purple-600 via-violet-600 to-fuchsia-600 rounded-3xl p-5 text-white shadow-md shadow-purple-200/80 space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">Mounted Archery Tracker</span>
+                    <span id="home-total-badge" class="text-xs font-bold text-purple-100">0 Runs Logged</span>
+                </div>
+                <div class="space-y-1">
+                    <h2 id="home-welcome-title" class="text-2xl font-black tracking-tight">Eyes on the target!</h2>
+                    <p class="text-xs italic font-semibold text-purple-100">Excellence is not a singular act, but a habit.</p>
+                    <p class="text-xs text-purple-100/90 pt-0.5">Choose a discipline to log your next session:</p>
+                </div>
+
+                <!-- 3 Discipline Shortcuts -->
+                <div class="grid grid-cols-3 gap-2 pt-0.5">
+                    <button type="button" onclick="openLogWithMode('horseback')" class="bg-white text-purple-800 hover:bg-purple-50 rounded-2xl p-2.5 text-center shadow-sm transition active:scale-[0.97] flex flex-col items-center justify-center">
+                        <i class="fa-solid fa-horse-head text-base text-purple-600 mb-1"></i>
+                        <span class="text-[10px] font-black leading-tight block">Horseback Archery</span>
+                    </button>
+                    <button type="button" onclick="openLogWithMode('ground')" class="bg-white text-purple-800 hover:bg-purple-50 rounded-2xl p-2.5 text-center shadow-sm transition active:scale-[0.97] flex flex-col items-center justify-center">
+                        <i class="fa-solid fa-bullseye text-base text-fuchsia-600 mb-1"></i>
+                        <span class="text-[10px] font-black leading-tight block">Ground Archery</span>
+                    </button>
+                    <button type="button" onclick="openLogWithMode('speed')" class="bg-white text-purple-800 hover:bg-purple-50 rounded-2xl p-2.5 text-center shadow-sm transition active:scale-[0.97] flex flex-col items-center justify-center">
+                        <i class="fa-solid fa-stopwatch text-base text-indigo-600 mb-1"></i>
+                        <span class="text-[10px] font-black leading-tight block">Speed Draw</span>
+                    </button>
+                </div>
+
+                <!-- Full-width Frosted View Progress Button -->
+                <button type="button" onclick="switchTab('progress')" class="w-full py-2.5 px-4 rounded-2xl bg-white/20 hover:bg-white/30 border border-white/30 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>View Progress</span>
+                </button>
+            </div>
+
+            <!-- LAST SAVED RUN CARD -->
+            <div class="bg-white rounded-3xl p-4 border border-purple-100 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5 text-slate-500">
+                        <i class="fa-solid fa-flag-checkered text-purple-600 text-xs"></i>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider">Last Saved Run</span>
+                    </div>
+                    <button type="button" onclick="repeatLastRunInLog()" class="text-xs font-extrabold text-purple-700 hover:underline flex items-center gap-1">
+                        <span>Log Similar</span>
+                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
+                </div>
+
+                <div class="bg-purple-50/40 border border-purple-100 rounded-2xl divide-y divide-purple-100/80 px-3.5">
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Mode &amp; Result</span>
+                        <span id="last-mode-result" class="text-xs font-extrabold text-slate-900 text-right">No runs saved yet</span>
+                    </div>
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Details</span>
+                        <span id="last-details" class="text-xs font-extrabold text-purple-700 text-right">—</span>
+                    </div>
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Equipment</span>
+                        <span id="last-equipment-text" class="text-xs font-extrabold text-slate-700 text-right">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RECENT RUNS CARD -->
+            <div class="bg-white rounded-3xl p-4 border border-purple-100 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5 text-slate-600">
+                        <i class="fa-solid fa-clock-rotate-left text-purple-600 text-xs"></i>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider">Recent Runs</span>
+                    </div>
+                    <button type="button" onclick="switchTab('history')" class="text-xs font-extrabold text-purple-700 hover:underline">View All</button>
+                </div>
+                <div id="home-recent-list" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- TAB 2: LOG RUN                                    -->
+        <!-- ================================================= -->
+        <section id="tab-log" class="hidden space-y-3.5 step-anim">
+            <!-- 3-Discipline Selector Cards -->
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectDiscipline('horseback')" id="disc-btn-horseback" class="p-2.5 rounded-2xl border-2 border-purple-600 bg-purple-600 text-white text-center shadow-xs transition">
+                    <i class="fa-solid fa-horse-head text-base block mb-1"></i>
+                    <span class="text-[10px] font-extrabold block leading-tight">Horseback Archery</span>
+                </button>
+                <button type="button" onclick="selectDiscipline('ground')" id="disc-btn-ground" class="p-2.5 rounded-2xl border-2 border-purple-200 bg-white text-slate-700 text-center transition">
+                    <i class="fa-solid fa-bullseye text-base text-fuchsia-600 block mb-1"></i>
+                    <span class="text-[10px] font-extrabold block leading-tight">Ground Archery</span>
+                </button>
+                <button type="button" onclick="selectDiscipline('speed')" id="disc-btn-speed" class="p-2.5 rounded-2xl border-2 border-purple-200 bg-white text-slate-700 text-center transition">
+                    <i class="fa-solid fa-stopwatch text-base text-indigo-600 block mb-1"></i>
+                    <span class="text-[10px] font-extrabold block leading-tight">Speed Draw</span>
+                </button>
+            </div>
+
+            <!-- UNIFIED COLLAPSIBLE DRAWER: ACTIVE SESSION & EQUIPMENT -->
+            <div class="bg-white rounded-3xl p-4 border-[1.5px] border-purple-200/90 shadow-xs space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 block">Active Session &amp; Equipment</span>
+                        <h3 id="session-summary-primary" class="text-sm font-black text-slate-900 truncate mt-0.5">Venue 1 · Tower 90 · Horse 1</h3>
+                        <p id="session-summary-secondary" class="text-[11px] font-semibold text-slate-500 truncate mt-0.5">Normal Training · 30# Purple Tatar · Hip Quiver · RH</p>
+                    </div>
+                    <button type="button" onclick="toggleSessionDrawer()" id="session-drawer-toggle-btn" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-xs font-extrabold flex items-center gap-1 shrink-0 transition">
+                        <span id="session-drawer-toggle-text">Edit</span>
+                        <i id="session-drawer-chevron" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
+                    </button>
+                </div>
+
+                <!-- Expanded Form Rows (Collapsed by default) -->
+                <div id="session-drawer-body" class="hidden pt-3 border-t border-purple-100 space-y-3">
+                    <!-- Date Row (YY/MM/DD) -->
+                    <div class="flex items-center justify-between gap-3">
+                        <label for="log-date" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <i class="fa-regular fa-calendar text-purple-500"></i>
+                            <span>Date (YY/MM/DD)</span>
+                        </label>
+                        <input type="text" id="log-date" maxlength="8" oninput="updateSessionSummary()" class="w-36 bg-white border-[1.5px] border-purple-300 rounded-2xl px-3.5 py-2 text-sm font-extrabold text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-purple-400">
+                    </div>
+
+                    <!-- Shooting Hand (Per-Run RH / LH) -->
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <i class="fa-solid fa-hand text-purple-500"></i>
+                            <span>Shooting Hand</span>
+                        </span>
+                        <div class="grid grid-cols-2 gap-1 bg-purple-100/75 p-1 rounded-2xl w-36">
+                            <button type="button" onclick="setRunHand('RH')" id="run-hand-rh" class="py-1.5 rounded-xl text-xs font-extrabold bg-purple-600 text-white shadow-2xs transition">RH</button>
+                            <button type="button" onclick="setRunHand('LH')" id="run-hand-lh" class="py-1.5 rounded-xl text-xs font-bold text-slate-600 transition">LH</button>
+                        </div>
+                    </div>
+
+                    <!-- Session / Event -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                                <i class="fa-regular fa-calendar-check text-purple-500"></i>
+                                <span>Session / Event</span>
+                            </label>
+                            <button type="button" onclick="quickAddOption('events', 'log-event', 'New Session / Event')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
+                        </div>
+                        <select id="log-event" onchange="updateSessionSummary()" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900"></select>
+                    </div>
+
+                    <!-- Venue -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-purple-500"></i>
+                                <span>Venue</span>
+                            </label>
+                            <button type="button" onclick="quickAddOption('venues', 'log-venue', 'New Venue')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
+                        </div>
+                        <select id="log-venue" onchange="updateSessionSummary()" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900"></select>
+                    </div>
+
+                    <!-- Discipline-Specific Fields: Horseback -->
+                    <div id="session-hb-fields" class="space-y-3">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-route text-purple-500"></i>
+                                    <span>Track / Mode</span>
+                                </label>
+                                <button type="button" onclick="quickAddOption('tracks', 'hb-track', 'New Track')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
+                            </div>
+                            <select id="hb-track" onchange="handleHbTrackChange()" class="custom-select w-full bg-white border-[1.5px] border-purple-400 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900"></select>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-horse-head text-purple-500"></i>
+                                    <span>Horse</span>
+                                </label>
+                                <button type="button" onclick="quickAddOption('horses', 'hb-horse', 'New Horse')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
+                            </div>
+                            <select id="hb-horse" onchange="updateSessionSummary()" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900"></select>
+                        </div>
+                    </div>
+
+                    <!-- Discipline-Specific Fields: Ground -->
+                    <div id="session-gr-fields" class="hidden grid grid-cols-2 gap-2.5">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Distance</label>
+                                <button type="button" onclick="quickAddOption('distances', 'gr-dist', 'New Distance (e.g. 25m)')" class="text-[11px] font-extrabold text-purple-700 hover:underline">+ Add</button>
+                            </div>
+                            <select id="gr-dist" onchange="handleGroundDistChange()" class="custom-select w-full bg-white border-[1.5px] border-fuchsia-300 rounded-2xl px-3 py-2.5 text-xs font-extrabold text-slate-900"></select>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Target Type</label>
+                                <button type="button" onclick="quickAddOption('targets', 'gr-target', 'New Target Type')" class="text-[11px] font-extrabold text-purple-700 hover:underline">+ Add</button>
+                            </div>
+                            <select id="gr-target" onchange="updateSessionSummary()" class="custom-select w-full bg-white border-[1.5px] border-purple-300 rounded-2xl px-3 py-2.5 text-xs font-extrabold text-slate-900"></select>
+                        </div>
+                    </div>
+
+                    <!-- Discipline-Specific Fields: Speed Draw -->
+                    <div id="session-sd-fields" class="hidden">
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                                <i class="fa-solid fa-hand-sparkles text-indigo-500"></i>
+                                <span>Draw Style</span>
+                            </label>
+                            <button type="button" onclick="quickAddOption('drawStyles', 'sd-draw-style', 'New Draw Style')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
+                        </div>
+                        <select id="sd-draw-style" onchange="updateSessionSummary()" class="custom-select w-full bg-white border-[1.5px] border-indigo-300 rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900"></select>
+                    </div>
+
+                    <!-- Shared Equipment Rows (Color-Coded) -->
+                    <div class="pt-2 border-t border-purple-100 space-y-2.5">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Bow</label>
+                                <button type="button" onclick="quickAddGear('bows', 'log-bow', 'New Bow')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
+                            </div>
+                            <select id="log-bow" onchange="applyGearSelectStyle('bows', this); updateSessionSummary();" class="custom-select w-full border-[1.5px] rounded-2xl px-3.5 py-2.5 text-xs font-extrabold"></select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Quiver</label>
+                                    <button type="button" onclick="quickAddGear('quivers', 'log-quiver', 'New Quiver')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
+                                </div>
+                                <select id="log-quiver" onchange="applyGearSelectStyle('quivers', this); updateSessionSummary();" class="custom-select w-full border-[1.5px] rounded-2xl px-3 py-2.5 text-xs font-extrabold"></select>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Arrows</label>
+                                    <button type="button" onclick="quickAddGear('arrows', 'log-arrows', 'New Arrows')" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
+                                </div>
+                                <select id="log-arrows" onchange="applyGearSelectStyle('arrows', this); updateSessionSummary();" class="custom-select w-full border-[1.5px] rounded-2xl px-3 py-2.5 text-xs font-extrabold"></select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================= -->
+            <!-- PANEL A: HORSEBACK ARCHERY                    -->
+            <!-- ============================================= -->
+            <div id="panel-horseback" class="space-y-3.5 step-anim">
+                <!-- Card 1: IHAA Official Scoring & Session Format -->
+                <div id="hb-ihaa-card" class="bg-white rounded-3xl p-4 border-[1.5px] border-purple-200/90 shadow-xs space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-2xl bg-purple-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                                <i class="fa-solid fa-award text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-black text-slate-900">IHAA Official Scoring</h4>
+                                <p id="hb-ihaa-subtitle" class="text-[11px] font-semibold text-purple-700">Tower 90 Rules · Auto bonus &amp; speed</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="toggleHbIhaa()" id="hb-ihaa-btn" class="px-3.5 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-extrabold shadow-2xs transition">ON</button>
+                    </div>
+
+                    <!-- Session Format -->
+                    <div class="pt-2.5 border-t border-slate-100 space-y-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Session Format</span>
+                        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+                            <button type="button" onclick="setHbSeriesMode('open')" id="hb-fmt-open" class="py-2 rounded-xl bg-white text-purple-800 text-xs font-extrabold shadow-2xs transition">Open Practice</button>
+                            <button type="button" onclick="setHbSeriesMode('series')" id="hb-fmt-series" class="py-2 rounded-xl text-slate-600 text-xs font-bold transition">6-Run Series (1–6)</button>
+                        </div>
+                        <div id="hb-series-pills" class="hidden grid grid-cols-6 gap-1.5 pt-1"></div>
+                    </div>
+
+                    <!-- Run Validity -->
+                    <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-slate-700">Run Validity</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="setHbValidity(true)" id="hb-valid-btn" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1 shadow-2xs transition">
+                                <i class="fa-solid fa-check"></i>
+                                <span>Valid Run</span>
+                            </button>
+                            <button type="button" onclick="setHbValidity(false)" id="hb-invalid-btn" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold transition">
+                                Invalid (0 pts)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: TARGET, TIME & SCORING -->
+                <div class="bg-white rounded-3xl p-4 border-[1.5px] border-purple-200/90 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <i class="fa-solid fa-crosshairs text-purple-500"></i>
+                            <span>Target, Time &amp; Scoring</span>
+                        </span>
+                    </div>
+
+                    <!-- Non-IHAA Target Switcher (Hidden automatically for Tower 90 / Raid tracks) -->
+                    <div id="hb-non-ihaa-target-switcher" class="hidden space-y-2">
+                        <div class="grid grid-cols-2 gap-1.5 bg-purple-50 p-1 rounded-2xl border border-purple-100">
+                            <button type="button" onclick="setHbTargetMode('5pt')" id="hb-tmode-5pt" class="py-2 rounded-xl text-xs font-extrabold bg-purple-600 text-white shadow-2xs transition">5 Point Target</button>
+                            <button type="button" onclick="setHbTargetMode('other')" id="hb-tmode-other" class="py-2 rounded-xl text-xs font-bold text-slate-600 transition">Other Targets</button>
+                        </div>
+                        <div id="hb-other-target-wrap" class="hidden flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <!-- Box 1: Target Score (Pts) + Collapsible Multi-Target Faces (Shown for 5 Point Target) -->
+                    <div id="hb-5pt-score-box" class="bg-purple-100/65 border-[1.5px] border-purple-300/85 rounded-2xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <label id="hb-pts-label" for="hb-pts" class="text-xs font-extrabold uppercase tracking-wider text-slate-800 block">Target Score (Pts)</label>
+                                <span class="text-[11px] font-medium text-slate-500 block leading-snug">Enter total target points directly</span>
+                            </div>
+                            <input type="number" step="1" id="hb-pts" placeholder="e.g. 14" oninput="updateHbIhaaPreview()" class="w-28 shrink-0 bg-white border-[1.5px] border-purple-300/90 rounded-xl px-3 py-2 text-sm font-extrabold text-right text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        </div>
+
+                        <!-- Collapsible Individual Target Faces (Chevron First, Target Icon Second) -->
+                        <div id="hb-5pt-faces-wrap" class="pt-2 border-t border-purple-200/70">
+                            <div class="flex items-center justify-between">
+                                <button type="button" onclick="toggleDrawer('hb-5pt-drawer', 'hb-faces-chev')" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 hover:text-purple-800 flex items-center gap-1.5 text-left">
+                                    <i id="hb-faces-chev" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
+                                    <i class="fa-solid fa-bullseye text-purple-600"></i>
+                                    <span>Individual Target Faces (Optional)</span>
+                                </button>
+                                <button type="button" onclick="resetHbRings()" class="text-[11px] font-extrabold text-rose-500 hover:underline shrink-0">Reset</button>
+                            </div>
+                            <div id="hb-5pt-drawer" class="hidden pt-2.5 space-y-2">
+                                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                                    <span>Tap solid circles to auto-fill</span>
+                                    <button type="button" onclick="addTargetBoard('hb-rings-grid')" class="text-purple-700 hover:text-purple-900 font-extrabold">+ Add Target</button>
+                                </div>
+                                <div id="hb-rings-grid" class="space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Box 1B: Other Targets Scoring (Hits Scored + Out of Total Arrows + Accuracy Rate) -->
+                    <div id="hb-other-hits-box" class="hidden bg-purple-100/65 border-[1.5px] border-purple-300/85 rounded-2xl p-3 space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="bg-white border border-purple-200 rounded-2xl p-2.5 text-center">
+                                <label for="hb-other-hits" class="text-[10px] font-extrabold uppercase text-purple-900 block mb-1">Hits Scored</label>
+                                <input type="number" id="hb-other-hits" value="3" min="0" oninput="updateHbIhaaPreview()" class="w-full bg-purple-50/50 border border-purple-300 rounded-xl py-1.5 text-center text-base font-black text-slate-900">
+                            </div>
+                            <div class="bg-white border border-purple-200 rounded-2xl p-2.5 text-center">
+                                <label for="hb-other-total" class="text-[10px] font-extrabold uppercase text-slate-600 block mb-1">Out of Total Arrows</label>
+                                <input type="number" id="hb-other-total" value="5" min="1" oninput="updateHbIhaaPreview()" class="w-full bg-purple-50/50 border border-purple-300 rounded-xl py-1.5 text-center text-base font-black text-slate-900">
+                            </div>
+                        </div>
+                        <div class="bg-white/90 border border-purple-200 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-600">Accuracy Rate:</span>
+                            <span id="hb-other-accuracy" class="font-black text-purple-900">60% (3 / 5 hits)</span>
+                        </div>
+                    </div>
+
+                    <!-- Box 2: Total Arrows & 3+ Arrows (Hidden when Other Targets active; 3+ Arrows only shown when IHAA is ON) -->
+                    <div id="hb-arrows-row" class="bg-purple-100/50 border-[1.5px] border-purple-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <label for="hb-arrows-count" class="text-xs font-extrabold text-slate-700 shrink-0">Total arrows:</label>
+                        <input type="number" id="hb-arrows-count" placeholder="e.g. 4" oninput="syncHbThreePlusFromArrows()" class="w-24 bg-white border-[1.5px] border-purple-300 rounded-xl px-2.5 py-2 text-sm font-extrabold text-center text-slate-900">
+                        <label id="hb-three-plus-wrap" class="flex items-center justify-between gap-2 bg-white border-[1.5px] border-purple-200 rounded-xl px-3 py-2 cursor-pointer flex-1">
+                            <span class="text-xs font-extrabold text-slate-700">3+ arrows</span>
+                            <input type="checkbox" id="hb-three-plus" onchange="updateHbIhaaPreview()" class="w-4 h-4 accent-purple-600 rounded">
+                        </label>
+                    </div>
+
+                    <!-- Box 3: Run Time (Sec) -->
+                    <div class="bg-purple-100/50 border-[1.5px] border-purple-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <label for="hb-time" class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-stopwatch text-purple-600"></i>
+                                <span>Run Time (Sec)</span>
+                            </label>
+                            <span id="hb-par-hint" class="text-[11px] font-bold text-purple-700 block mt-0.5">Par: 18.00s (max 20.00s)</span>
+                        </div>
+                        <input type="number" step="0.01" id="hb-time" placeholder="e.g. 14.5" oninput="updateHbIhaaPreview()" class="w-28 shrink-0 bg-white border-[1.5px] border-purple-300 rounded-xl px-3 py-2 text-sm font-extrabold text-right text-slate-900">
+                    </div>
+
+                    <!-- Vibrant Purple Official Total Banner -->
+                    <div class="bg-gradient-to-r from-purple-600 via-violet-600 to-purple-700 text-white rounded-2xl p-4 shadow-sm space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span id="hb-banner-title" class="text-[11px] font-black uppercase tracking-wider block">IHAA TOWER 90 OFFICIAL TOTAL</span>
+                                <span id="hb-banner-breakdown" class="text-xs font-semibold text-purple-100 block mt-0.5">Target: 0 · Enter run time for speed bonus</span>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="text-[9px] font-extrabold uppercase tracking-wider text-purple-200 block">IHAA PTS</span>
+                                <span id="hb-banner-total" class="text-3xl font-black leading-none">0</span>
+                            </div>
+                        </div>
+                        <div class="pt-2 border-t border-white/20 flex items-center justify-between text-[11px] font-bold text-purple-100">
+                            <span id="hb-banner-raw">Raw target: 0 pts</span>
+                            <span id="hb-banner-arrows">Arrows: 0 (0 hits)</span>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="saveRun('horseback')" class="w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs shadow-sm active:scale-[0.99] transition">
+                        <i class="fa-solid fa-check-circle mr-1"></i> Save Horseback Archery Run
+                    </button>
+                </div>
+            </div>
+
+            <!-- ============================================= -->
+            <!-- PANEL B: GROUND ARCHERY                       -->
+            <!-- ============================================= -->
+            <div id="panel-ground" class="hidden space-y-3 step-anim">
+                <div class="bg-white rounded-3xl p-4 border-[1.5px] border-fuchsia-200/90 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-fuchsia-800"><i class="fa-solid fa-bullseye mr-1"></i> Ground Archery Scoring</span>
+                        <span class="text-[11px] font-bold text-slate-400">Standing / Foot</span>
+                    </div>
+
+                    <!-- Score Mode Switcher: Target Points (pts) vs Target Hits -->
+                    <div class="grid grid-cols-2 gap-1.5 bg-fuchsia-50 p-1 rounded-2xl border border-fuchsia-100">
+                        <button type="button" onclick="setGroundScoreMode('points')" id="gr-smode-points" class="py-2 rounded-xl text-xs font-extrabold bg-fuchsia-600 text-white shadow-2xs transition">Target Points (pts)</button>
+                        <button type="button" onclick="setGroundScoreMode('hits')" id="gr-smode-hits" class="py-2 rounded-xl text-xs font-bold text-slate-600 transition">Target Hits</button>
+                    </div>
+
+                    <!-- Mode 1: Target Points (pts) — Only Nr of Arrows & Target Points -->
+                    <div id="gr-points-inputs" class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+                            <label for="gr-pts-arrows" class="text-[10px] font-extrabold uppercase text-slate-600 block mb-1">1. Nr of Arrows</label>
+                            <input type="number" id="gr-pts-arrows" value="6" min="1" oninput="updateGroundSummary()" class="w-full bg-white border border-slate-300 rounded-xl py-1.5 text-center text-base font-black text-slate-900">
+                        </div>
+                        <div class="bg-fuchsia-50/80 border border-fuchsia-200 rounded-2xl p-3 text-center">
+                            <label for="gr-pts-total" class="text-[10px] font-extrabold uppercase text-fuchsia-900 block mb-1">2. Target Points</label>
+                            <input type="number" id="gr-pts-total" value="24" min="0" oninput="updateGroundSummary()" class="w-full bg-white border border-fuchsia-300 rounded-xl py-1.5 text-center text-base font-black text-slate-900">
+                        </div>
+                    </div>
+
+                    <!-- Mode 2: Target Hits — Hits Scored & Out of Total Arrows + Accuracy Rate -->
+                    <div id="gr-hits-inputs" class="hidden space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="bg-fuchsia-50/80 border border-fuchsia-200 rounded-2xl p-3 text-center">
+                                <label for="gr-hits-scored" class="text-[10px] font-extrabold uppercase text-fuchsia-900 block mb-1">Hits Scored</label>
+                                <input type="number" id="gr-hits-scored" value="7" min="0" oninput="updateGroundSummary()" class="w-full bg-white border border-fuchsia-300 rounded-xl py-1.5 text-center text-base font-black text-slate-900">
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center">
+                                <label for="gr-hits-total" class="text-[10px] font-extrabold uppercase text-slate-600 block mb-1">Out of Total Arrows</label>
+                                <input type="number" id="gr-hits-total" value="12" min="1" oninput="updateGroundSummary()" class="w-full bg-white border border-slate-300 rounded-xl py-1.5 text-center text-base font-black text-slate-900">
+                            </div>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-200 rounded-2xl px-3.5 py-2 flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-600">Accuracy Rate:</span>
+                            <span id="gr-accuracy-rate" class="font-black text-purple-900">58% (7 / 12 hits)</span>
+                        </div>
+                    </div>
+
+                    <!-- Optional Time (Sec) -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                        <label for="gr-opt-time" class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-stopwatch text-purple-500"></i>
+                            <span>Time (Optional, sec)</span>
+                        </label>
+                        <input type="number" step="0.1" id="gr-opt-time" placeholder="e.g. 28.5" oninput="updateGroundSummary()" class="w-28 bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-right text-xs font-extrabold text-slate-900">
+                    </div>
+
+                    <!-- Collapsible 5pt Target Faces (Hidden when Target Hits is selected) -->
+                    <div id="gr-5pt-faces-wrap" class="bg-fuchsia-50/60 border border-fuchsia-200/80 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <button type="button" onclick="toggleDrawer('gr-5pt-drawer', 'gr-faces-chev')" class="text-[11px] font-extrabold uppercase tracking-wider text-fuchsia-950 hover:text-purple-800 flex items-center gap-1.5 text-left">
+                                <i id="gr-faces-chev" class="fa-solid fa-chevron-right text-[10px] text-fuchsia-600 transition-transform"></i>
+                                <i class="fa-solid fa-bullseye text-fuchsia-600"></i>
+                                <span>5pt Target Faces (Optional)</span>
+                            </button>
+                            <button type="button" onclick="resetGroundRings()" class="text-[11px] font-extrabold text-rose-500 hover:underline shrink-0">Reset</button>
+                        </div>
+                        <div id="gr-5pt-drawer" class="hidden pt-2 border-t border-fuchsia-200/70 space-y-2">
+                            <div class="flex items-center justify-between text-[11px] text-slate-500">
+                                <span>Tap solid circles to auto-fill</span>
+                                <button type="button" onclick="addTargetBoard('gr-rings-grid')" class="text-purple-700 hover:text-purple-900 font-extrabold">+ Add Target</button>
+                            </div>
+                            <div id="gr-rings-grid" class="space-y-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Darker Purple Total Round Points Banner (Always Visible in Both Modes) -->
+                    <div class="bg-gradient-to-r from-purple-800 via-violet-800 to-purple-900 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-2">
+                        <div>
+                            <span id="gr-banner-title" class="text-[11px] font-black uppercase tracking-wider block">Total Round Points</span>
+                            <span id="gr-banner-sub" class="text-xs font-semibold text-purple-200 block mt-0.5">6 arrows · 4.00 avg/arrow</span>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span id="gr-banner-value" class="text-2xl font-black leading-none">24 pts</span>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="saveRun('ground')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-extrabold text-xs shadow-sm active:scale-[0.99] transition">
+                        <i class="fa-solid fa-check-circle mr-1"></i> Save Ground Archery Session
+                    </button>
+                </div>
+            </div>
+
+            <!-- ============================================= -->
+            <!-- PANEL C: SPEED DRAW                           -->
+            <!-- ============================================= -->
+            <div id="panel-speed" class="hidden space-y-3 step-anim">
+                <div class="bg-white rounded-3xl p-4 border-[1.5px] border-indigo-200/90 shadow-xs space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-800"><i class="fa-solid fa-stopwatch mr-1"></i> Speed Draw Drill</span>
+                        <span id="sd-pace-badge" class="text-[11px] font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">0.00s / arrow</span>
+                    </div>
+
+                    <!-- Number of Arrows -->
+                    <div>
+                        <label class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block mb-1.5">Number of Arrows</label>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="setArrowCount(3)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-purple-100 text-xs font-extrabold text-slate-700">3</button>
+                            <button type="button" onclick="setArrowCount(5)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-purple-100 text-xs font-extrabold text-slate-700">5</button>
+                            <button type="button" onclick="setArrowCount(6)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-purple-100 text-xs font-extrabold text-slate-700">6</button>
+                            <button type="button" onclick="setArrowCount(10)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-purple-100 text-xs font-extrabold text-slate-700">10</button>
+                            <input type="number" id="sd-arrow-count" value="5" min="1" oninput="updateSpeedPace()" class="w-full bg-white border-[1.5px] border-purple-300 rounded-xl px-3 py-1.5 text-center text-sm font-black text-slate-900">
+                        </div>
+                    </div>
+
+                    <!-- Soft Purple Friend Timer / Manual Entry -->
+                    <div class="bg-gradient-to-br from-purple-100 via-violet-100 to-indigo-100 border-[1.5px] border-purple-300/90 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-900">
+                                <i class="fa-solid fa-stopwatch mr-1"></i> Friend Timer / Manual Entry
+                            </span>
+                            <button type="button" onclick="resetStopwatch()" class="text-[11px] font-extrabold text-purple-700 hover:underline">Reset</button>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3">
+                            <div>
+                                <span id="sw-display" class="text-3xl font-black tracking-tight tabular-nums text-purple-950">0.00s</span>
+                                <span id="sw-sub" class="text-[11px] font-semibold text-purple-700 block">Tap Start when ready</span>
+                            </div>
+                            <button type="button" onclick="toggleStopwatch()" id="sw-btn" class="px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-sm shadow-sm active:scale-95 transition flex items-center gap-2 shrink-0">
+                                <i id="sw-icon" class="fa-solid fa-play"></i>
+                                <span id="sw-btn-text">Start</span>
+                            </button>
+                        </div>
+
+                        <div class="pt-2 border-t border-purple-200/80 flex items-center justify-between gap-2">
+                            <label for="sd-manual-time" class="text-[11px] font-bold text-purple-900">Or enter time manually (sec):</label>
+                            <input type="number" step="0.01" id="sd-manual-time" placeholder="e.g. 4.65" oninput="handleManualSpeedTime()" class="w-24 bg-white border-[1.5px] border-purple-300 rounded-xl px-2.5 py-1.5 text-right text-xs font-extrabold text-slate-900">
+                        </div>
+                    </div>
+
+                    <!-- Optional Target Score & Distance -->
+                    <div>
+                        <button type="button" onclick="toggleDrawer('sd-optional-target', 'sd-opt-chev')" class="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-purple-50/70 border border-slate-200 flex items-center justify-between text-xs font-bold text-slate-700">
+                            <span><i class="fa-solid fa-bullseye text-purple-500 mr-1.5"></i> Add Target Score &amp; Distance (Optional)</span>
+                            <i id="sd-opt-chev" class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform"></i>
+                        </button>
+                        <div id="sd-optional-target" class="hidden mt-2 bg-purple-50/60 border border-purple-200 rounded-xl p-2.5 grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Distance (opt)</label>
+                                <input type="text" id="sd-opt-dist" placeholder="e.g. 10m" class="w-full bg-white border border-purple-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold uppercase text-slate-500 block mb-1">Target Pts (opt)</label>
+                                <input type="number" id="sd-opt-pts" placeholder="e.g. 18" class="w-full bg-white border border-purple-200 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="saveRun('speed')" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm active:scale-[0.99] transition">
+                        <i class="fa-solid fa-check-circle mr-1"></i> Save Speed Draw Drill
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- TAB 3: PROGRESS                                   -->
+        <!-- ================================================= -->
+        <section id="tab-progress" class="hidden space-y-3.5 step-anim">
+            <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-purple-100 shadow-2xs">
+                <button type="button" onclick="setProgCat('ALL')" id="pcat-ALL" class="py-2 px-1 rounded-xl bg-purple-600 text-white text-[10px] font-extrabold text-center transition">All</button>
+                <button type="button" onclick="setProgCat('horseback')" id="pcat-horseback" class="py-2 px-1 rounded-xl text-slate-600 text-[10px] font-bold text-center transition">Horseback Archery</button>
+                <button type="button" onclick="setProgCat('ground')" id="pcat-ground" class="py-2 px-1 rounded-xl text-slate-600 text-[10px] font-bold text-center transition">Ground Archery</button>
+                <button type="button" onclick="setProgCat('speed')" id="pcat-speed" class="py-2 px-1 rounded-xl text-slate-600 text-[10px] font-bold text-center transition">Speed Draw</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white rounded-2xl p-3 border border-purple-100 shadow-2xs text-center">
+                    <span class="text-[10px] font-extrabold uppercase text-slate-400 block">Runs</span>
+                    <span id="prog-stat-count" class="text-xl font-black text-purple-950 mt-0.5 block">0</span>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border border-purple-100 shadow-2xs text-center">
+                    <span id="prog-stat-best-lbl" class="text-[10px] font-extrabold uppercase text-slate-400 block">Best</span>
+                    <span id="prog-stat-best" class="text-xl font-black text-purple-700 mt-0.5 block">—</span>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border border-purple-100 shadow-2xs text-center">
+                    <span id="prog-stat-avg-lbl" class="text-[10px] font-extrabold uppercase text-slate-400 block">Average</span>
+                    <span id="prog-stat-avg" class="text-xl font-black text-fuchsia-700 mt-0.5 block">—</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 border border-purple-100 shadow-xs space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span id="prog-chart-title" class="text-xs font-extrabold uppercase tracking-wider text-purple-950">Performance Trend</span>
+                    <span class="text-[10px] font-bold text-slate-400">Latest sessions</span>
+                </div>
+                <div id="prog-bars-container" class="space-y-2 pt-1"></div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- TAB 4: HISTORY                                    -->
+        <!-- ================================================= -->
+        <section id="tab-history" class="hidden space-y-3 step-anim">
+            <div class="bg-white rounded-3xl p-3.5 border border-purple-100 shadow-xs space-y-2.5">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass text-purple-400 text-xs absolute left-3.5 top-3"></i>
+                    <input type="text" id="hist-search" oninput="renderHistory()" placeholder="Search track, horse, bow, hand (RH/LH), date..." class="w-full bg-purple-50/50 border-[1.5px] border-purple-200 rounded-2xl pl-9 pr-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                </div>
+                <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-2xl">
+                    <button type="button" onclick="setHistCat('ALL')" id="hcat-ALL" class="py-1.5 px-1 rounded-xl bg-purple-600 text-white text-[10px] font-extrabold text-center transition">All</button>
+                    <button type="button" onclick="setHistCat('horseback')" id="hcat-horseback" class="py-1.5 px-1 rounded-xl text-slate-600 text-[10px] font-bold text-center transition">Horseback Archery</button>
+                    <button type="button" onclick="setHistCat('ground')" id="hcat-ground" class="py-1.5 px-1 rounded-xl text-slate-600 text-[10px] font-bold text-center transition">Ground Archery</button>
+                    <button type="button" onclick="setHistCat('speed')" id="hcat-speed" class="py-1.5 px-1 rounded-xl text-slate-600 text-[10px] font-bold text-center transition">Speed Draw</button>
+                </div>
+            </div>
+            <div id="full-history-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- TAB 5: MANAGE                                     -->
+        <!-- ================================================= -->
+        <section id="tab-manage" class="hidden space-y-3.5 step-anim">
+            <!-- Card 1: Manage Archers, Venues & Gear -->
+            <div class="bg-white rounded-3xl p-4 border border-purple-100 shadow-xs space-y-3">
+                <div onclick="toggleDrawer('manage-main-drawer', 'manage-main-chev')" class="flex items-start justify-between gap-2 cursor-pointer">
+                    <div>
+                        <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-purple-600"></i>
+                            <span>Manage Archers, Venues &amp; Gear</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Add, rename, or retire venues, horses, tracks &amp; equipment</p>
+                    </div>
+                    <i id="manage-main-chev" class="fa-solid fa-chevron-up text-slate-400 text-xs mt-1 transition-transform"></i>
+                </div>
+
+                <div id="manage-main-drawer" class="space-y-3 pt-1">
+                    <!-- 4 Category Filter Pills -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="setManageCat('archers_gear')" id="mcat-archers_gear" class="px-3.5 py-2 rounded-2xl bg-purple-600 text-white text-xs font-extrabold shadow-2xs transition">Archers &amp; Equipment</button>
+                        <button type="button" onclick="setManageCat('venues_events')" id="mcat-venues_events" class="px-3.5 py-2 rounded-2xl bg-slate-100 text-slate-600 text-xs font-bold transition">Venues &amp; Events</button>
+                        <button type="button" onclick="setManageCat('tracks_targets')" id="mcat-tracks_targets" class="px-3.5 py-2 rounded-2xl bg-slate-100 text-slate-600 text-xs font-bold transition">Tracks &amp; Targets</button>
+                        <button type="button" onclick="setManageCat('horses_standing')" id="mcat-horses_standing" class="px-3.5 py-2 rounded-2xl bg-slate-100 text-slate-600 text-xs font-bold transition">Horses and Distances</button>
+                    </div>
+
+                    <!-- Collapsible Accordion Rows Container -->
+                    <div id="manage-accordions-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <!-- Card 2: Collapsible IHAA Rules & HA Grading Scale -->
+            <div class="bg-white rounded-3xl p-4 border border-purple-100 shadow-xs space-y-3">
+                <div onclick="toggleDrawer('ihaa-rules-drawer', 'ihaa-rules-chev')" class="flex items-start justify-between gap-2 cursor-pointer">
+                    <div>
+                        <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-award text-purple-600"></i>
+                            <span>IHAA Rules &amp; HA Grading Scale</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Official Tower 90, Raid 2-3-3/2-3-4 rules &amp; HA1–HA10 thresholds</p>
+                    </div>
+                    <i id="ihaa-rules-chev" class="fa-solid fa-chevron-down text-slate-400 text-xs mt-1 transition-transform"></i>
+                </div>
+                <div id="ihaa-rules-drawer" class="hidden pt-2 border-t border-purple-100 space-y-2.5 text-xs text-slate-600">
+                    <div class="bg-purple-50/70 rounded-2xl p-3 space-y-1">
+                        <span class="font-extrabold text-purple-950 block">Tower 90 (90m Track)</span>
+                        <p class="text-[11px]">Par time: <strong>18.00s</strong> (Max 20.00s). +1 pt/sec under 18s (minus 1 pt/sec over 18s). +3 pts bonus for hitting 3+ arrows.</p>
+                    </div>
+                    <div class="bg-purple-50/70 rounded-2xl p-3 space-y-1">
+                        <span class="font-extrabold text-purple-950 block">Raid 2-3-3 &amp; Raid 2-3-4</span>
+                        <p class="text-[11px]">Par time: <strong>14.00s</strong> (Max 16.00s). +1 pt/sec under 14s. +3 pts multi-hit bonus for hitting all targets on the run.</p>
+                    </div>
+
+                    <!-- Official IHAA Straight Track HA1–HA10 Grading Table -->
+                    <div class="bg-slate-50 border border-purple-100 rounded-2xl p-3 space-y-2">
+                        <div class="space-y-0.5">
+                            <span class="font-extrabold text-purple-950 block">IHAA Straight Track HA1–HA10 Grading Table</span>
+                            <p class="text-[10px] text-slate-500"><strong>Returns required:</strong> 4 returns (2 from Group A &amp; 2 from Group B)</p>
+                            <p class="text-[10px] text-slate-500"><strong>Min. competition scores:</strong> HA1–HA2: None · HA3–HA4: Two (1 A &amp; 1 B) · HA5–HA10: All four</p>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-purple-200/80 bg-white">
+                            <table class="w-full text-[10px] text-center border-collapse">
+                                <thead>
+                                    <tr class="bg-purple-700 text-white font-extrabold">
+                                        <th class="py-1.5 px-1.5 text-left sticky left-0 bg-purple-700 z-10">Grp</th>
+                                        <th class="py-1.5 px-2 text-left sticky left-7 bg-purple-700 z-10 min-w-[105px]">Track (Runs)</th>
+                                        <th class="py-1.5 px-1.5">HA1</th>
+                                        <th class="py-1.5 px-1.5">HA2</th>
+                                        <th class="py-1.5 px-1.5">HA3</th>
+                                        <th class="py-1.5 px-1.5">HA4</th>
+                                        <th class="py-1.5 px-1.5">HA5</th>
+                                        <th class="py-1.5 px-1.5">HA6</th>
+                                        <th class="py-1.5 px-1.5">HA7</th>
+                                        <th class="py-1.5 px-1.5">HA8</th>
+                                        <th class="py-1.5 px-1.5">HA9</th>
+                                        <th class="py-1.5 px-1.5">HA10</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 font-semibold text-slate-700">
+                                    <!-- Group A: Raid, IHAA Standard rules -->
+                                    <tr>
+                                        <td rowspan="8" class="font-black text-purple-900 bg-purple-50/90 border-r border-purple-200 px-1.5 sticky left-0">A</td>
+                                        <td class="py-1.5 px-2 text-left font-bold text-slate-900 bg-white sticky left-7 border-r border-slate-200">R2-3; 90m <span class="text-slate-400 font-normal">(6)</span></td>
+                                        <td>35</td><td>44</td><td>52</td><td>60</td><td>68</td><td>75</td><td>82</td><td>89</td><td>96</td><td>102</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/50">
+                                        <td class="py-1.5 px-2 text-left font-bold text-slate-900 bg-slate-50 sticky left-7 border-r border-slate-200">R1-2-3; 90m <span class="text-slate-400 font-normal">(6)</span></td>
+                                        <td>28</td><td>36</td><td>44</td><td>51</td><td>57</td><td>63</td><td>69</td><td>75</td><td>81</td><td>86</td>
+                                    </tr>
+                                    <!-- Group A: IHAA HBAE Raid -->
+                                    <tr>
+                                        <td class="py-1.5 px-2 text-left font-bold text-slate-900 bg-white sticky left-7 border-r border-slate-200">R2-3-3; 90m <span class="text-slate-400 font-normal">(6)</span></td>
+                                        <td>36</td><td>46</td><td>56</td><td>65</td><td>74</td><td>82</td><td>90</td><td>97</td><td>104</td><td>110</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/50">
+                                        <td class="py-1.5 px-2 text-left font-bold text-slate-900 bg-slate-50 sticky left-7 border-r border-slate-200">R2-3-4; 90m <span class="text-slate-400 font-normal">(6)</span></td>
+                                        <td>38</td><td>50</td><td>60</td><td>70</td><td>79</td><td>88</td><td>96</td><td>104</td><td>112</td><td>120</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-1.5 px-2 text-left font-bold text-slate-900 bg-white sticky left-7 border-r border-slate-200">R2-3-5; 150m <span class="text-slate-400 font-normal">(6)</span></td>
+                                        <td>42</td><td>57</td><td>70</td><td>83</td><td>94</td><td>105</td><td>115</td><td>125</td><td>135</td><td>145</td>
+                                    </tr>
+                                    <!-- Group A: Other -->
+                                    <tr class="bg-slate-50/50">
+                                        <td class="py-1.5 px-2 text-left font-bold text-slate-900 bg-slate-50 sticky left-7 border-r border-slate-200">Tabla4; 90m <span class="text-slate-400 font-normal">(6)</span></td>
+                                        <td>26</td><td>38</td><td>50</td><td>62</td><td>75</td><td>89</td><td>104</td><td>119</td><td>135</td><td>151</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-1.5 px-2 text-left font-bold text-slate-900 bg-white sticky left-7 border-r border-slate-200">Skirmish; 90m <span class="text-slate-400 font-normal">(4)</span></td>
+                                        <td>19</td><td>28</td><td>37</td><td>45</td><td>53</td><td>62</td><td>72</td><td>82</td><td>93</td><td>104</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/50 border-b-2 border-purple-200">
+                                        <td class="py-1.5 px-2 text-left font-bold text-slate-900 bg-slate-50 sticky left-7 border-r border-slate-200">T4-Sk mix; 90m <span class="text-slate-400 font-normal">(3+3)</span></td>
+                                        <td>26</td><td>38</td><td>51</td><td>64</td><td>77</td><td>91</td><td>106</td><td>121</td><td>137</td><td>154</td>
+                                    </tr>
+                                    <!-- Group B: IHAA Tower & Kassai -->
+                                    <tr>
+                                        <td rowspan="3" class="font-black text-fuchsia-900 bg-fuchsia-50/90 border-r border-purple-200 px-1.5 sticky left-0">B</td>
+                                        <td class="py-1.5 px-2 text-left font-bold text-slate-900 bg-white sticky left-7 border-r border-slate-200">Tower T90 <span class="text-slate-400 font-normal">(6)</span></td>
+                                        <td>30</td><td>40</td><td>50</td><td>60</td><td>72</td><td>84</td><td>100</td><td>120</td><td>145</td><td>175</td>
+                                    </tr>
+                                    <tr class="bg-slate-50/50">
+                                        <td class="py-1.5 px-2 text-left font-bold text-slate-900 bg-slate-50 sticky left-7 border-r border-slate-200">Tower T110 <span class="text-slate-400 font-normal">(8)</span></td>
+                                        <td>38</td><td>51</td><td>65</td><td>80</td><td>100</td><td>120</td><td>145</td><td>178</td><td>212</td><td>255</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-1.5 px-2 text-left font-bold text-slate-900 bg-white sticky left-7 border-r border-slate-200">Kassai Orig. <span class="text-slate-400 font-normal">(9)</span></td>
+                                        <td>60</td><td>75</td><td>91</td><td>105</td><td>125</td><td>145</td><td>170</td><td>205</td><td class="bg-slate-700 text-slate-400">—</td><td class="bg-slate-700 text-slate-400">—</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-[10px] text-slate-400">Swipe horizontally on the table to view all grades (HA1–HA10).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Collapsible Device Storage & Backups -->
+            <div class="bg-white rounded-3xl p-4 border border-purple-100 shadow-xs space-y-3">
+                <div onclick="toggleDrawer('storage-backup-drawer', 'storage-backup-chev')" class="flex items-center justify-between gap-2 cursor-pointer">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-mobile-screen text-purple-600"></i>
+                            <span>Device Storage &amp; Backups</span>
+                        </h3>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Saved on Device</span>
+                    </div>
+                    <i id="storage-backup-chev" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform"></i>
+                </div>
+                <div id="storage-backup-drawer" class="hidden pt-2 border-t border-purple-100 space-y-2.5">
+                    <p class="text-[11px] text-slate-500">All logs and gear are saved locally in your browser. Export a JSON backup or CSV spreadsheet anytime.</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="exportBackupJson()" class="py-2.5 px-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Save Backup</span>
+                        </button>
+                        <label class="py-2.5 px-3 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-upload"></i>
+                            <span>Load Backup</span>
+                            <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
+                        </label>
+                    </div>
+                    <button type="button" onclick="exportRunsCsv()" class="w-full py-2.5 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-2xs">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span>Download CSV</span>
+                    </button>
+                    <div class="pt-1 flex items-center justify-between gap-2">
+                        <button type="button" onclick="loadSampleRuns()" class="py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold">Load Sample Runs</button>
+                        <button type="button" onclick="confirmClearAllRuns()" class="py-1.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">Clear All Runs</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Copyright Footer -->
+            <p class="text-center text-[11px] font-semibold text-slate-400 pt-1 pb-2">
+                (c) 2026 Jennifer Lienig - Purple Hwasal. All Rights Reserved
+            </p>
+        </section>
+    </main>
+
+    <!-- ===================================================== -->
+    <!-- BOTTOM NAVIGATION BAR (5 TABS)                        -->
+    <!-- ===================================================== -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-purple-100 px-2 py-2 flex justify-around items-center z-40">
+        <button type="button" onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-0.5 text-purple-700 font-extrabold text-[10px]">
+            <i class="fa-solid fa-house text-base"></i>
+            <span>Home</span>
+        </button>
+        <button type="button" onclick="switchTab('log')" id="nav-log" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold text-[10px]">
+            <i class="fa-solid fa-compass text-base"></i>
+            <span>Log Run</span>
+        </button>
+        <button type="button" onclick="switchTab('progress')" id="nav-progress" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold text-[10px]">
+            <i class="fa-solid fa-chart-line text-base"></i>
+            <span>Progress</span>
+        </button>
+        <button type="button" onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold text-[10px]">
+            <i class="fa-solid fa-clock-rotate-left text-base"></i>
+            <span>History</span>
+        </button>
+        <button type="button" onclick="switchTab('manage')" id="nav-manage" class="flex flex-col items-center gap-0.5 text-slate-400 font-bold text-[10px]">
+            <i class="fa-solid fa-sliders text-base"></i>
+            <span>Manage</span>
+        </button>
+    </nav>
+
+    <!-- CUSTOM MODAL DIALOG (Replaces alert / confirm / prompt) -->
+    <div id="custom-modal" class="hidden fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 max-w-xs w-full shadow-xl border border-purple-100 space-y-3.5">
+            <h4 id="modal-title" class="text-sm font-black text-slate-900">Confirm</h4>
+            <p id="modal-msg" class="text-xs text-slate-600 leading-relaxed"></p>
+            <input type="text" id="modal-input" class="hidden w-full bg-purple-50/60 border-[1.5px] border-purple-300 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="closeCustomModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">Cancel</button>
+                <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-extrabold">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity z-50">
+        Saved!
+    </div>
+
+    <script>
+        const STORAGE_CONFIG_KEY = 'purple_hwasal_config_v4';
+        const STORAGE_RUNS_KEY = 'purple_hwasal_runs_v4';
+
+        const DEFAULT_CONFIG = {
+            activeArcher: 'Jennifer',
+            archers: ['Jennifer', 'Guest Archer'],
+            bows: [
+                { name: '30# Purple Tatar', color: 'rgba(147,51,234,0.70)', border: '#7e22ce', twoTone: false },
+                { name: '25# Bow 2', color: 'rgba(14,165,233,0.70)', border: '#0284c7', twoTone: false }
+            ],
+            quivers: [
+                { name: 'Hip Quiver (Turquoise)', color: 'rgba(20,184,166,0.70)', border: '#0d9488', twoTone: false },
+                { name: 'Belt Quiver', color: 'rgba(245,158,11,0.70)', border: '#d97706', twoTone: false }
+            ],
+            arrows: [
+                { name: '4x3 Purple/White', color: 'rgba(147,51,234,0.70)', border: '#7e22ce', twoTone: true },
+                { name: '3x3 Orange', color: 'rgba(249,115,22,0.70)', border: '#ea580c', twoTone: false }
+            ],
+            drawStyles: ['Thumb Draw', 'Slavic', 'Mediterranean', 'Pinch / Secondary'],
+            venues: ['Venue 1', 'Venue 2'],
+            events: ['Normal Training', 'Competition', 'Clinic / Workshop'],
+            tracks: ['IHAA Tower 90', 'IHAA Raid 233', 'IHAA Raid 234', 'Circle Track', 'Hunt Track'],
+            targets: ['5pt Target', '145m Hit/Miss', 'Drum', 'Qabaq', 'Small Ball', 'Moving Target'],
+            horses: ['Horse 1', 'Horse 2'],
+            distances: ['10m', '15m', '20m', '30m', '45m', '100m', '145m']
+        };
+
+        const SAMPLE_RUNS = [
+            {
+                id: 1001,
+                discipline: 'horseback',
+                archer: 'Jennifer',
+                date: '26/12/11',
+                hand: 'RH',
+                event: 'Normal Training',
+                venue: 'Venue 1',
+                track: 'Tower 90',
+                horse: 'Horse 1',
+                bow: '30# Purple Tatar',
+                quiver: 'Hip Quiver (Turquoise)',
+                arrows: '4x3 Purple/White',
+                ihaaEnabled: true,
+                validRun: true,
+                rawPts: 14,
+                totalScore: 20.5,
+                arrowsCount: 4,
+                time: 14.5
+            },
+            {
+                id: 1002,
+                discipline: 'horseback',
+                archer: 'Jennifer',
+                date: '26/12/10',
+                hand: 'LH',
+                event: 'Normal Training',
+                venue: 'Venue 1',
+                track: 'Raid 233',
+                horse: 'Horse 2',
+                bow: '25# Bow 2',
+                quiver: 'Belt Quiver',
+                arrows: '3x3 Orange',
+                ihaaEnabled: true,
+                validRun: true,
+                rawPts: 12,
+                totalScore: 16.2,
+                arrowsCount: 3,
+                time: 12.8
+            },
+            {
+                id: 1003,
+                discipline: 'ground',
+                archer: 'Jennifer',
+                date: '26/12/09',
+                hand: 'RH',
+                event: 'Normal Training',
+                venue: 'Venue 1',
+                distance: '145m',
+                targetType: '145m Hit/Miss',
+                bow: '30# Purple Tatar',
+                quiver: 'Hip Quiver (Turquoise)',
+                arrows: '4x3 Purple/White',
+                scoreMode: 'hits',
+                arrowCount: 12,
+                scoreVal: 7,
+                time: null
+            },
+            {
+                id: 1004,
+                discipline: 'ground',
+                archer: 'Jennifer',
+                date: '26/12/08',
+                hand: 'RH',
+                event: 'Normal Training',
+                venue: 'Venue 2',
+                distance: '15m',
+                targetType: '5pt Target',
+                bow: '30# Purple Tatar',
+                quiver: 'Hip Quiver (Turquoise)',
+                arrows: '4x3 Purple/White',
+                scoreMode: 'points',
+                arrowCount: 6,
+                scoreVal: 26,
+                time: 18.4
+            },
+            {
+                id: 1005,
+                discipline: 'speed',
+                archer: 'Jennifer',
+                date: '26/12/07',
+                hand: 'RH',
+                event: 'Normal Training',
+                venue: 'Venue 1',
+                drawStyle: 'Thumb Draw',
+                bow: '30# Purple Tatar',
+                quiver: 'Hip Quiver (Turquoise)',
+                arrows: '4x3 Purple/White',
+                arrowCount: 5,
+                time: 4.45,
+                secPerArrow: 0.89,
+                optDist: '10m',
+                optPts: 19
+            }
+        ];
+
+        let appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        let runs = [];
+        let activeDiscipline = 'horseback';
+        let runHand = 'RH';
+        let sessionDrawerOpen = false;
+
+        let hbIhaaEnabled = true;
+        let hbSeriesMode = 'open';
+        let hbSeriesRunNum = 1;
+        let hbValidRun = true;
+        let hbTargetMode = '5pt';
+        let hbOtherTarget = 'Drum';
+        let hbTargetBoards = [{ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0, 0: 0 }];
+
+        let groundScoreMode = 'points';
+        let grTargetBoards = [{ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0, 0: 0 }];
+
+        let swRunning = false;
+        let swStartTime = 0;
+        let swElapsedMs = 0;
+        let swInterval = null;
+
+        let activeProgCat = 'ALL';
+        let activeHistCat = 'ALL';
+        let activeManageCat = 'archers_gear';
+
+        function getTodayYYMMDD() {
+            const d = new Date();
+            const yy = String(d.getFullYear()).slice(-2);
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yy}/${mm}/${dd}`;
+        }
+
+        function loadStorage() {
+            try {
+                const savedCfg = localStorage.getItem(STORAGE_CONFIG_KEY);
+                if (savedCfg) {
+                    appConfig = Object.assign({}, DEFAULT_CONFIG, JSON.parse(savedCfg));
+                    if (Array.isArray(appConfig.tracks)) {
+                        appConfig.tracks = appConfig.tracks.map(t =>
+                            (t === 'Tower 90' || t === 'Raid 233' || t === 'Raid 234') ? `IHAA ${t}` : t
+                        );
+                    }
+                }
+                const savedRuns = localStorage.getItem(STORAGE_RUNS_KEY);
+                if (savedRuns) {
+                    runs = JSON.parse(savedRuns);
+                } else {
+                    runs = JSON.parse(JSON.stringify(SAMPLE_RUNS));
+                    saveStorage();
+                }
+            } catch (e) {
+                runs = JSON.parse(JSON.stringify(SAMPLE_RUNS));
+            }
+        }
+
+        function saveStorage() {
+            try {
+                localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(appConfig));
+                localStorage.setItem(STORAGE_RUNS_KEY, JSON.stringify(runs));
+            } catch (e) {}
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.remove('opacity-0');
+            setTimeout(() => t.classList.add('opacity-0'), 1800);
+        }
+
+        function toggleDrawer(drawerId, chevId) {
+            const drawer = document.getElementById(drawerId);
+            const chev = document.getElementById(chevId);
+            if (!drawer) return;
+            const isHidden = drawer.classList.toggle('hidden');
+            if (chev) {
+                if (chev.classList.contains('fa-chevron-right')) {
+                    chev.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(90deg)';
+                } else {
+                    chev.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+                }
+            }
+        }
+
+        function showCustomDialog({ title, message, showInput = false, placeholder = '', defaultValue = '', confirmText = 'Confirm', confirmClass = 'bg-purple-600 text-white', onConfirm }) {
+            const modal = document.getElementById('custom-modal');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-msg').textContent = message;
+            const inp = document.getElementById('modal-input');
+            if (showInput) {
+                inp.classList.remove('hidden');
+                inp.placeholder = placeholder;
+                inp.value = defaultValue;
+            } else {
+                inp.classList.add('hidden');
+            }
+            const btn = document.getElementById('modal-confirm-btn');
+            btn.textContent = confirmText;
+            btn.className = `px-4 py-2 rounded-xl text-xs font-extrabold ${confirmClass}`;
+            btn.onclick = () => {
+                const val = inp.value.trim();
+                closeCustomModal();
+                if (onConfirm) onConfirm(val);
+            };
+            modal.classList.remove('hidden');
+            if (showInput) setTimeout(() => inp.focus(), 50);
+        }
+
+        function closeCustomModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function switchTab(tab) {
+            ['home', 'log', 'progress', 'history', 'manage'].forEach(t => {
+                document.getElementById('tab-' + t).classList.add('hidden');
+                document.getElementById('nav-' + t).className = 'flex flex-col items-center gap-0.5 text-slate-400 font-bold text-[10px]';
+            });
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            document.getElementById('nav-' + tab).className = 'flex flex-col items-center gap-0.5 text-purple-700 font-extrabold text-[10px]';
+            if (tab === 'home') renderHome();
+            if (tab === 'progress') renderProgress();
+            if (tab === 'history') renderHistory();
+            if (tab === 'manage') renderManageAccordions();
+        }
+
+        function changeActiveArcher(name) {
+            appConfig.activeArcher = name;
+            saveStorage();
+            renderHome();
+            showToast(`Active Archer: ${name}`);
+        }
+
+        function applyGearSelectStyle(type, selectEl) {
+            const list = appConfig[type] || [];
+            const item = list.find(g => g.name === selectEl.value) || list[0];
+            if (!item) return;
+            if (item.twoTone) {
+                selectEl.style.backgroundColor = 'transparent';
+                selectEl.style.backgroundImage = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%231e293b' stroke-width='2.4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"), linear-gradient(135deg, ${item.color} 0%, ${item.color} 50%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0.75) 100%)`;
+                selectEl.style.backgroundRepeat = 'no-repeat, no-repeat';
+                selectEl.style.backgroundPosition = 'right 0.75rem center, center center';
+                selectEl.style.backgroundSize = '0.85rem, 100% 100%';
+            } else {
+                selectEl.style.backgroundImage = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%231e293b' stroke-width='2.4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E")`;
+                selectEl.style.backgroundColor = item.color;
+                selectEl.style.backgroundRepeat = 'no-repeat';
+                selectEl.style.backgroundPosition = 'right 0.75rem center';
+                selectEl.style.backgroundSize = '0.85rem';
+            }
+            selectEl.style.borderColor = item.border || '#7e22ce';
+            selectEl.style.color = '#0f172a';
+            selectEl.style.textShadow = '0 0 3px rgba(255,255,255,0.95)';
+        }
+
+        function populateDropdowns() {
+            const fillSimple = (id, arr) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value;
+                el.innerHTML = arr.map(v => `<option value="${v}">${v}</option>`).join('');
+                if (arr.includes(prev)) el.value = prev;
+            };
+
+            const fillGear = (id, arr, type) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const prev = el.value;
+                el.innerHTML = arr.map(g => `<option value="${g.name}" style="background:#fff;color:#0f172a;">${g.name}</option>`).join('');
+                if (arr.some(g => g.name === prev)) el.value = prev;
+                applyGearSelectStyle(type, el);
+            };
+
+            fillSimple('header-archer-select', appConfig.archers);
+            document.getElementById('header-archer-select').value = appConfig.activeArcher;
+
+            fillSimple('log-event', appConfig.events);
+            fillSimple('log-venue', appConfig.venues);
+            fillSimple('hb-track', appConfig.tracks);
+            fillSimple('hb-horse', appConfig.horses);
+            fillSimple('gr-dist', appConfig.distances);
+            fillSimple('gr-target', appConfig.targets);
+            fillSimple('sd-draw-style', appConfig.drawStyles);
+
+            fillGear('log-bow', appConfig.bows, 'bows');
+            fillGear('log-quiver', appConfig.quivers, 'quivers');
+            fillGear('log-arrows', appConfig.arrows, 'arrows');
+
+            // Populate non-5pt other target pills for Horseback
+            const non5pt = appConfig.targets.filter(t => t !== '5pt Target' && t !== '145m Hit/Miss');
+            if (non5pt.length && !non5pt.includes(hbOtherTarget)) hbOtherTarget = non5pt[0];
+            document.getElementById('hb-other-target-wrap').innerHTML = non5pt.map(t => `
+                <button type="button" onclick="selectHbOtherTarget('${t}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${t === hbOtherTarget ? 'bg-purple-600 text-white' : 'bg-white border border-purple-200 text-slate-700'}">${t}</button>
+            `).join('');
+        }
+
+        function quickAddOption(configKey, selectId, title) {
+            showCustomDialog({
+                title,
+                message: 'Enter a name to add to your saved list:',
+                showInput: true,
+                placeholder: 'Enter name...',
+                confirmText: 'Add',
+                onConfirm: (val) => {
+                    if (!val) return;
+                    if (!appConfig[configKey].includes(val)) {
+                        appConfig[configKey].push(val);
+                        saveStorage();
+                    }
+                    populateDropdowns();
+                    document.getElementById(selectId).value = val;
+                    if (selectId === 'hb-track') handleHbTrackChange();
+                    else updateSessionSummary();
+                    showToast(`Added "${val}"`);
+                }
+            });
+        }
+
+        function quickAddGear(configKey, selectId, title) {
+            const palette = [
+                { color: 'rgba(147,51,234,0.70)', border: '#7e22ce', twoTone: false },
+                { color: 'rgba(20,184,166,0.70)', border: '#0d9488', twoTone: false },
+                { color: 'rgba(249,115,22,0.70)', border: '#ea580c', twoTone: false },
+                { color: 'rgba(14,165,233,0.70)', border: '#0284c7', twoTone: false }
+            ];
+            showCustomDialog({
+                title,
+                message: 'Enter equipment name:',
+                showInput: true,
+                placeholder: 'e.g. 32# Horn Bow',
+                confirmText: 'Add',
+                onConfirm: (val) => {
+                    if (!val) return;
+                    const pick = palette[appConfig[configKey].length % palette.length];
+                    appConfig[configKey].push({ name: val, ...pick });
+                    saveStorage();
+                    populateDropdowns();
+                    document.getElementById(selectId).value = val;
+                    applyGearSelectStyle(configKey, document.getElementById(selectId));
+                    updateSessionSummary();
+                    showToast(`Added "${val}"`);
+                }
+            });
+        }
+
+        function toggleSessionDrawer(forceState) {
+            sessionDrawerOpen = typeof forceState === 'boolean' ? forceState : !sessionDrawerOpen;
+            document.getElementById('session-drawer-body').classList.toggle('hidden', !sessionDrawerOpen);
+            document.getElementById('session-drawer-toggle-text').textContent = sessionDrawerOpen ? 'Hide' : 'Edit';
+            document.getElementById('session-drawer-chevron').className = sessionDrawerOpen
+                ? 'fa-solid fa-chevron-up text-[10px] transition-transform'
+                : 'fa-solid fa-chevron-down text-[10px] transition-transform';
+        }
+
+        function setRunHand(hand) {
+            runHand = hand;
+            document.getElementById('run-hand-rh').className = hand === 'RH'
+                ? 'py-1.5 rounded-xl text-xs font-extrabold bg-purple-600 text-white shadow-2xs transition'
+                : 'py-1.5 rounded-xl text-xs font-bold text-slate-600 transition';
+            document.getElementById('run-hand-lh').className = hand === 'LH'
+                ? 'py-1.5 rounded-xl text-xs font-extrabold bg-purple-600 text-white shadow-2xs transition'
+                : 'py-1.5 rounded-xl text-xs font-bold text-slate-600 transition';
+            updateSessionSummary();
+        }
+
+        function updateSessionSummary() {
+            const venue = document.getElementById('log-venue')?.value || 'Venue 1';
+            const ev = document.getElementById('log-event')?.value || 'Normal Training';
+            const bow = document.getElementById('log-bow')?.value || '';
+            const quiver = document.getElementById('log-quiver')?.value || '';
+            const arrows = document.getElementById('log-arrows')?.value || '';
+
+            let primary = '';
+            if (activeDiscipline === 'horseback') {
+                const track = document.getElementById('hb-track')?.value || 'Tower 90';
+                const horse = document.getElementById('hb-horse')?.value || 'Horse 1';
+                primary = `${venue} · ${track} · ${horse}`;
+            } else if (activeDiscipline === 'ground') {
+                const dist = document.getElementById('gr-dist')?.value || '15m';
+                const target = document.getElementById('gr-target')?.value || '5pt Target';
+                primary = `${dist} · ${target} · ${venue}`;
+            } else {
+                const style = document.getElementById('sd-draw-style')?.value || 'Thumb Draw';
+                primary = `${style} · ${venue}`;
+            }
+            document.getElementById('session-summary-primary').textContent = primary;
+            document.getElementById('session-summary-secondary').textContent = `${ev} · ${bow} · ${quiver} · ${arrows} · ${runHand}`;
+        }
+
+        function selectDiscipline(disc) {
+            activeDiscipline = disc;
+            ['horseback', 'ground', 'speed'].forEach(d => {
+                document.getElementById('panel-' + d).classList.add('hidden');
+                const btn = document.getElementById('disc-btn-' + d);
+                btn.className = 'p-2.5 rounded-2xl border-2 border-purple-200 bg-white text-slate-700 text-center transition';
+            });
+            document.getElementById('panel-' + disc).classList.remove('hidden');
+            document.getElementById('disc-btn-' + disc).className = 'p-2.5 rounded-2xl border-2 border-purple-600 bg-purple-600 text-white text-center shadow-xs transition';
+
+            document.getElementById('session-hb-fields').classList.toggle('hidden', disc !== 'horseback');
+            document.getElementById('session-gr-fields').classList.toggle('hidden', disc !== 'ground');
+            document.getElementById('session-sd-fields').classList.toggle('hidden', disc !== 'speed');
+
+            updateSessionSummary();
+        }
+
+        function openLogWithMode(mode) {
+            switchTab('log');
+            selectDiscipline(mode);
+            toggleSessionDrawer(false);
+        }
+
+        function isIhaaTrackName(trackName) {
+            const lower = (trackName || '').toLowerCase();
+            return lower.includes('ihaa');
+        }
+
+        function handleHbTrackChange() {
+            const track = document.getElementById('hb-track').value;
+            const ihaaTrack = isIhaaTrackName(track);
+            const ihaaCard = document.getElementById('hb-ihaa-card');
+            const switcher = document.getElementById('hb-non-ihaa-target-switcher');
+
+            if (ihaaTrack) {
+                hbIhaaEnabled = true;
+                if (ihaaCard) ihaaCard.classList.remove('hidden');
+                switcher.classList.add('hidden');
+                setHbTargetMode('5pt');
+            } else {
+                hbIhaaEnabled = false;
+                if (ihaaCard) ihaaCard.classList.add('hidden');
+                switcher.classList.remove('hidden');
+            }
+            updateHbIhaaBtnUI();
+            updateHbIhaaPreview();
+            updateSessionSummary();
+        }
+
+        function toggleHbIhaa() {
+            hbIhaaEnabled = !hbIhaaEnabled;
+            updateHbIhaaBtnUI();
+            updateHbIhaaPreview();
+        }
+
+        function updateHbIhaaBtnUI() {
+            const btn = document.getElementById('hb-ihaa-btn');
+            const track = document.getElementById('hb-track')?.value || 'Tower 90';
+            document.getElementById('hb-ihaa-subtitle').textContent = hbIhaaEnabled
+                ? `${track} Rules · Auto bonus & speed`
+                : 'Manual raw target points only';
+            btn.textContent = hbIhaaEnabled ? 'ON' : 'OFF';
+            btn.className = hbIhaaEnabled
+                ? 'px-3.5 py-1.5 rounded-xl bg-purple-600 text-white text-xs font-extrabold shadow-2xs transition'
+                : 'px-3.5 py-1.5 rounded-xl bg-slate-200 text-slate-600 text-xs font-bold transition';
+            const threePlusWrap = document.getElementById('hb-three-plus-wrap');
+            if (threePlusWrap) {
+                threePlusWrap.classList.toggle('hidden', !hbIhaaEnabled);
+            }
+        }
+
+        function setHbSeriesMode(mode) {
+            hbSeriesMode = mode;
+            document.getElementById('hb-fmt-open').className = mode === 'open'
+                ? 'py-2 rounded-xl bg-white text-purple-800 text-xs font-extrabold shadow-2xs transition'
+                : 'py-2 rounded-xl text-slate-600 text-xs font-bold transition';
+            document.getElementById('hb-fmt-series').className = mode === 'series'
+                ? 'py-2 rounded-xl bg-white text-purple-800 text-xs font-extrabold shadow-2xs transition'
+                : 'py-2 rounded-xl text-slate-600 text-xs font-bold transition';
+            document.getElementById('hb-series-pills').classList.toggle('hidden', mode !== 'series');
+            renderHbSeriesPills();
+        }
+
+        function renderHbSeriesPills() {
+            const wrap = document.getElementById('hb-series-pills');
+            if (!wrap) return;
+            wrap.innerHTML = [1, 2, 3, 4, 5, 6].map(n => `
+                <button type="button" onclick="hbSeriesRunNum=${n}; renderHbSeriesPills();" class="py-1.5 rounded-xl text-xs font-extrabold transition ${hbSeriesRunNum === n ? 'bg-purple-600 text-white' : 'bg-purple-50 text-purple-900 border border-purple-200'}">Run ${n}</button>
+            `).join('');
+        }
+
+        function setHbValidity(isValid) {
+            hbValidRun = isValid;
+            document.getElementById('hb-valid-btn').className = isValid
+                ? 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1 shadow-2xs transition'
+                : 'px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold flex items-center gap-1 transition';
+            document.getElementById('hb-invalid-btn').className = !isValid
+                ? 'px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold transition'
+                : 'px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold transition';
+            updateHbIhaaPreview();
+        }
+
+        function setHbTargetMode(mode) {
+            hbTargetMode = mode;
+            document.getElementById('hb-tmode-5pt').className = mode === '5pt'
+                ? 'py-2 rounded-xl text-xs font-extrabold bg-purple-600 text-white shadow-2xs transition'
+                : 'py-2 rounded-xl text-xs font-bold text-slate-600 transition';
+            document.getElementById('hb-tmode-other').className = mode === 'other'
+                ? 'py-2 rounded-xl text-xs font-extrabold bg-purple-600 text-white shadow-2xs transition'
+                : 'py-2 rounded-xl text-xs font-bold text-slate-600 transition';
+            document.getElementById('hb-other-target-wrap').classList.toggle('hidden', mode !== 'other');
+            document.getElementById('hb-5pt-score-box').classList.toggle('hidden', mode !== '5pt');
+            document.getElementById('hb-other-hits-box').classList.toggle('hidden', mode !== 'other');
+            document.getElementById('hb-arrows-row').classList.toggle('hidden', mode !== '5pt');
+            updateHbIhaaPreview();
+        }
+
+        function selectHbOtherTarget(targetName) {
+            hbOtherTarget = targetName;
+            populateDropdowns();
+            updateHbIhaaPreview();
+        }
+
+        function syncHbThreePlusFromArrows() {
+            const count = parseInt(document.getElementById('hb-arrows-count').value, 10) || 0;
+            if (count >= 3) {
+                document.getElementById('hb-three-plus').checked = true;
+            }
+            updateHbIhaaPreview();
+        }
+
+        function calcIhaaScore(track, rawPts, timeSec, arrowsCount, threePlus, ihaaOn, validRun) {
+            if (!validRun) {
+                return { total: 0, breakdown: 'Invalid run (0 pts)' };
+            }
+            if (!ihaaOn) {
+                return { total: rawPts, breakdown: `Raw score: ${rawPts} pts` };
+            }
+            const isRaid = (track || '').toLowerCase().includes('raid');
+            const par = isRaid ? 14.0 : 18.0;
+            const maxTime = isRaid ? 16.0 : 20.0;
+
+            if (timeSec > maxTime) {
+                return { total: 0, breakdown: `Over max time (${maxTime.toFixed(2)}s) · 0 pts` };
+            }
+
+            let speedBonus = 0;
+            if (timeSec > 0) {
+                speedBonus = +(par - timeSec).toFixed(2);
+            }
+            const multiBonus = (threePlus || arrowsCount >= 3) && rawPts > 0 ? 3 : 0;
+            const total = Math.max(0, +(rawPts + speedBonus + multiBonus).toFixed(2));
+
+            if (timeSec <= 0) {
+                return {
+                    total,
+                    breakdown: `Target: ${rawPts}${multiBonus ? ' +3 bonus' : ''} · Enter run time for speed bonus`
+                };
+            }
+            const speedStr = speedBonus >= 0 ? `+${speedBonus.toFixed(2)} speed` : `${speedBonus.toFixed(2)} time`;
+            return {
+                total,
+                breakdown: `Target: ${rawPts} · ${speedStr}${multiBonus ? ' · +3 multi-hit' : ''}`
+            };
+        }
+
+        function updateHbIhaaPreview() {
+            const track = document.getElementById('hb-track')?.value || 'Tower 90';
+            const isRaid = track.toLowerCase().includes('raid');
+            const parHintEl = document.getElementById('hb-par-hint');
+            if (parHintEl) {
+                parHintEl.classList.toggle('hidden', !hbIhaaEnabled);
+                parHintEl.textContent = isRaid
+                    ? 'Par: 14.00s (max 16.00s)'
+                    : 'Par: 18.00s (max 20.00s)';
+            }
+
+            if (hbTargetMode === 'other') {
+                const hits = Math.max(0, parseInt(document.getElementById('hb-other-hits').value, 10) || 0);
+                const total = Math.max(1, parseInt(document.getElementById('hb-other-total').value, 10) || 1);
+                const timeSec = parseFloat(document.getElementById('hb-time').value) || 0;
+                const pct = Math.round((hits / total) * 100);
+                document.getElementById('hb-other-accuracy').textContent = `${pct}% (${hits} / ${total} hits)`;
+                document.getElementById('hb-banner-title').textContent = `${track.toUpperCase()} · ${hbOtherTarget.toUpperCase()} TOTAL`;
+                document.getElementById('hb-banner-total').textContent = hbValidRun ? `${hits}/${total}` : '0';
+                document.getElementById('hb-banner-breakdown').textContent = hbValidRun
+                    ? `Accuracy: ${pct}%${timeSec > 0 ? ` · Time: ${timeSec.toFixed(2)}s` : ''}`
+                    : 'Invalid run (0 hits)';
+                document.getElementById('hb-banner-raw').textContent = `Target: ${hbOtherTarget}`;
+                document.getElementById('hb-banner-arrows').textContent = `Hits: ${hits} / ${total}`;
+                return;
+            }
+
+            document.getElementById('hb-banner-title').textContent = hbIhaaEnabled
+                ? `IHAA ${track.toUpperCase()} OFFICIAL TOTAL`
+                : `${track.toUpperCase()} RUN TOTAL`;
+
+            const rawPts = parseFloat(document.getElementById('hb-pts').value) || 0;
+            const timeSec = parseFloat(document.getElementById('hb-time').value) || 0;
+            const arrowsCount = parseInt(document.getElementById('hb-arrows-count').value, 10) || 0;
+            const threePlus = document.getElementById('hb-three-plus').checked;
+
+            const res = calcIhaaScore(track, rawPts, timeSec, arrowsCount, threePlus, hbIhaaEnabled, hbValidRun);
+            document.getElementById('hb-banner-total').textContent = res.total;
+            document.getElementById('hb-banner-breakdown').textContent = res.breakdown;
+
+            const hitsEst = hbTargetBoards.reduce((sum, b) => sum + [5, 4, 3, 2, 1].reduce((s, p) => s + (b[p] || 0), 0), 0)
+                || (rawPts > 0 ? Math.min(arrowsCount || 1, Math.ceil(rawPts / 5)) : 0);
+            document.getElementById('hb-banner-raw').textContent = `Raw target: ${rawPts} pts`;
+            document.getElementById('hb-banner-arrows').textContent = `Arrows: ${arrowsCount} (${hitsEst} hits)`;
+        }
+
+        // Solid Colored Target Circles (Yellow 5, Red 4, Blue 3, Black 2, White 1, Grey Miss)
+        function buildSolidCircleHTML(pt, count) {
+            const styles = {
+                5: 'bg-yellow-400 border-yellow-500 text-slate-950',
+                4: 'bg-red-500 border-red-700 text-white',
+                3: 'bg-sky-500 border-sky-700 text-white',
+                2: 'bg-neutral-900 border-black text-white',
+                1: 'bg-white border-slate-400 text-slate-900',
+                0: 'bg-slate-200 border-slate-400 text-slate-700'
+            };
+            return `<span class="w-10 h-10 rounded-full border-2 font-black text-sm flex items-center justify-center shadow-2xs ${styles[pt]}">${count}</span>`;
+        }
+
+        function buildRingGrid(gridId) {
+            const grid = document.getElementById(gridId);
+            if (!grid) return;
+            const isHb = gridId === 'hb-rings-grid';
+            const boards = isHb ? hbTargetBoards : grTargetBoards;
+            const rings = [
+                { pt: 5, label: '5 pt' },
+                { pt: 4, label: '4 pt' },
+                { pt: 3, label: '3 pt' },
+                { pt: 2, label: '2 pt' },
+                { pt: 1, label: '1 pt' },
+                { pt: 0, label: 'Miss' }
+            ];
+            grid.innerHTML = boards.map((board, idx) => {
+                const boardPts = [5, 4, 3, 2, 1, 0].reduce((s, p) => s + p * (board[p] || 0), 0);
+                const removeBtn = boards.length > 1
+                    ? `<button type="button" onclick="removeTargetBoard('${gridId}', ${idx})" class="w-5 h-5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-600 font-black text-xs leading-none flex items-center justify-center" title="Remove Target">&times;</button>`
+                    : '';
+                return `
+                    <div class="bg-white/90 border border-slate-200/90 rounded-2xl p-2.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold text-purple-950">Target ${idx + 1}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold text-purple-700">${boardPts} pts</span>
+                                ${removeBtn}
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-6 gap-1 text-center">
+                            ${rings.map(r => `
+                                <div class="flex flex-col items-center space-y-1">
+                                    <span class="text-[10px] font-bold text-slate-600">${r.label}</span>
+                                    <button type="button" onclick="adjustRing('${gridId}', ${idx}, ${r.pt}, 1)" class="rounded-full active:scale-90 transition focus:outline-none">
+                                        ${buildSolidCircleHTML(r.pt, board[r.pt] || 0)}
+                                    </button>
+                                    <button type="button" onclick="adjustRing('${gridId}', ${idx}, ${r.pt}, -1)" class="w-8 h-4 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-[10px] leading-none flex items-center justify-center">&minus;</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function syncRingsTotals(gridId) {
+            const isHb = gridId === 'hb-rings-grid';
+            const boards = isHb ? hbTargetBoards : grTargetBoards;
+            let totalArrows = 0;
+            let totalPts = 0;
+            boards.forEach(b => {
+                [5, 4, 3, 2, 1, 0].forEach(p => {
+                    totalArrows += (b[p] || 0);
+                    totalPts += p * (b[p] || 0);
+                });
+            });
+
+            if (isHb) {
+                document.getElementById('hb-pts').value = totalArrows > 0 ? totalPts : '';
+                document.getElementById('hb-arrows-count').value = totalArrows > 0 ? totalArrows : '';
+                updateHbIhaaPreview();
+            } else {
+                document.getElementById('gr-pts-arrows').value = totalArrows > 0 ? totalArrows : 6;
+                document.getElementById('gr-pts-total').value = totalPts;
+                updateGroundSummary();
+            }
+        }
+
+        function adjustRing(gridId, boardIdx, pt, delta) {
+            const isHb = gridId === 'hb-rings-grid';
+            const boards = isHb ? hbTargetBoards : grTargetBoards;
+            if (!boards[boardIdx]) return;
+            boards[boardIdx][pt] = Math.max(0, (boards[boardIdx][pt] || 0) + delta);
+            buildRingGrid(gridId);
+            syncRingsTotals(gridId);
+        }
+
+        function addTargetBoard(gridId) {
+            const isHb = gridId === 'hb-rings-grid';
+            const boards = isHb ? hbTargetBoards : grTargetBoards;
+            boards.push({ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0, 0: 0 });
+            buildRingGrid(gridId);
+        }
+
+        function removeTargetBoard(gridId, boardIdx) {
+            const isHb = gridId === 'hb-rings-grid';
+            const boards = isHb ? hbTargetBoards : grTargetBoards;
+            if (boards.length <= 1) return;
+            boards.splice(boardIdx, 1);
+            buildRingGrid(gridId);
+            syncRingsTotals(gridId);
+        }
+
+        function resetHbRings() {
+            hbTargetBoards = [{ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0, 0: 0 }];
+            buildRingGrid('hb-rings-grid');
+            document.getElementById('hb-pts').value = '';
+            document.getElementById('hb-arrows-count').value = '';
+            updateHbIhaaPreview();
+        }
+
+        // Ground Archery Controls
+        function setGroundScoreMode(mode) {
+            groundScoreMode = mode;
+            document.getElementById('gr-smode-points').className = mode === 'points'
+                ? 'py-2 rounded-xl text-xs font-extrabold bg-fuchsia-600 text-white shadow-2xs transition'
+                : 'py-2 rounded-xl text-xs font-bold text-slate-600 transition';
+            document.getElementById('gr-smode-hits').className = mode === 'hits'
+                ? 'py-2 rounded-xl text-xs font-extrabold bg-fuchsia-600 text-white shadow-2xs transition'
+                : 'py-2 rounded-xl text-xs font-bold text-slate-600 transition';
+
+            document.getElementById('gr-points-inputs').classList.toggle('hidden', mode !== 'points');
+            document.getElementById('gr-hits-inputs').classList.toggle('hidden', mode !== 'hits');
+            document.getElementById('gr-5pt-faces-wrap').classList.toggle('hidden', mode !== 'points');
+            updateGroundSummary();
+        }
+
+        function handleGroundDistChange() {
+            const dist = document.getElementById('gr-dist').value;
+            if (dist === '145m') {
+                document.getElementById('gr-target').value = '145m Hit/Miss';
+                setGroundScoreMode('hits');
+            }
+            updateSessionSummary();
+        }
+
+        function updateGroundSummary() {
+            const optTime = parseFloat(document.getElementById('gr-opt-time').value);
+            const timeSuffix = !isNaN(optTime) && optTime > 0 ? ` · ${optTime.toFixed(1)}s` : '';
+
+            if (groundScoreMode === 'points') {
+                const arrows = Math.max(1, parseInt(document.getElementById('gr-pts-arrows').value, 10) || 1);
+                const pts = Math.max(0, parseInt(document.getElementById('gr-pts-total').value, 10) || 0);
+                const avg = (pts / arrows).toFixed(2);
+                document.getElementById('gr-banner-title').textContent = 'Total Round Points';
+                document.getElementById('gr-banner-sub').textContent = `${arrows} arrows · ${avg} avg/arrow${timeSuffix}`;
+                document.getElementById('gr-banner-value').textContent = `${pts} pts`;
+            } else {
+                const hits = Math.max(0, parseInt(document.getElementById('gr-hits-scored').value, 10) || 0);
+                const total = Math.max(1, parseInt(document.getElementById('gr-hits-total').value, 10) || 1);
+                const pct = Math.round((hits / total) * 100);
+                document.getElementById('gr-accuracy-rate').textContent = `${pct}% (${hits} / ${total} hits)`;
+                document.getElementById('gr-banner-title').textContent = 'Total Round Points (Hits)';
+                document.getElementById('gr-banner-sub').textContent = `${pct}% accuracy · ${total} arrows${timeSuffix}`;
+                document.getElementById('gr-banner-value').textContent = `${hits}/${total} hits`;
+            }
+        }
+
+        function resetGroundRings() {
+            grTargetBoards = [{ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0, 0: 0 }];
+            buildRingGrid('gr-rings-grid');
+            document.getElementById('gr-pts-total').value = 0;
+            updateGroundSummary();
+        }
+
+        // Speed Draw Stopwatch Controls
+        function setArrowCount(n) {
+            document.getElementById('sd-arrow-count').value = n;
+            updateSpeedPace();
+        }
+
+        function getActiveSpeedSeconds() {
+            const manual = parseFloat(document.getElementById('sd-manual-time').value);
+            if (!isNaN(manual) && manual > 0) return manual;
+            return swElapsedMs > 0 ? +(swElapsedMs / 1000).toFixed(2) : 0;
+        }
+
+        function updateSpeedPace() {
+            const count = Math.max(1, parseInt(document.getElementById('sd-arrow-count').value, 10) || 1);
+            const secs = getActiveSpeedSeconds();
+            const pace = secs > 0 ? (secs / count).toFixed(2) : '0.00';
+            document.getElementById('sd-pace-badge').textContent = `${pace}s / arrow`;
+        }
+
+        function toggleStopwatch() {
+            const btn = document.getElementById('sw-btn');
+            const icon = document.getElementById('sw-icon');
+            const text = document.getElementById('sw-btn-text');
+            const sub = document.getElementById('sw-sub');
+
+            if (!swRunning) {
+                document.getElementById('sd-manual-time').value = '';
+                swRunning = true;
+                swStartTime = performance.now() - swElapsedMs;
+                btn.className = 'px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-black text-sm shadow-sm active:scale-95 transition flex items-center gap-2 shrink-0';
+                icon.className = 'fa-solid fa-stop';
+                text.textContent = 'Stop';
+                sub.textContent = 'Timing... tap Stop on last shot';
+                swInterval = setInterval(() => {
+                    swElapsedMs = performance.now() - swStartTime;
+                    document.getElementById('sw-display').textContent = `${(swElapsedMs / 1000).toFixed(2)}s`;
+                    updateSpeedPace();
+                }, 30);
+            } else {
+                swRunning = false;
+                clearInterval(swInterval);
+                swElapsedMs = performance.now() - swStartTime;
+                document.getElementById('sw-display').textContent = `${(swElapsedMs / 1000).toFixed(2)}s`;
+                btn.className = 'px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-sm shadow-sm active:scale-95 transition flex items-center gap-2 shrink-0';
+                icon.className = 'fa-solid fa-play';
+                text.textContent = 'Start';
+                sub.textContent = 'Recorded! Ready to save';
+                updateSpeedPace();
+            }
+        }
+
+        function resetStopwatch() {
+            if (swRunning) {
+                swRunning = false;
+                clearInterval(swInterval);
+            }
+            swElapsedMs = 0;
+            document.getElementById('sw-display').textContent = '0.00s';
+            document.getElementById('sw-sub').textContent = 'Tap Start when ready';
+            document.getElementById('sd-manual-time').value = '';
+            const btn = document.getElementById('sw-btn');
+            btn.className = 'px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-black text-sm shadow-sm active:scale-95 transition flex items-center gap-2 shrink-0';
+            document.getElementById('sw-icon').className = 'fa-solid fa-play';
+            document.getElementById('sw-btn-text').textContent = 'Start';
+            updateSpeedPace();
+        }
+
+        function handleManualSpeedTime() {
+            if (swRunning) toggleStopwatch();
+            const val = parseFloat(document.getElementById('sd-manual-time').value);
+            if (!isNaN(val) && val > 0) {
+                document.getElementById('sw-display').textContent = `${val.toFixed(2)}s`;
+                document.getElementById('sw-sub').textContent = 'Manual time entered';
+            }
+            updateSpeedPace();
+        }
+
+        // Save Run
+        function saveRun(mode) {
+            const date = document.getElementById('log-date').value.trim() || getTodayYYMMDD();
+            const event = document.getElementById('log-event').value;
+            const venue = document.getElementById('log-venue').value;
+            const bow = document.getElementById('log-bow').value;
+            const quiver = document.getElementById('log-quiver').value;
+            const arrows = document.getElementById('log-arrows').value;
+
+            let entry = {
+                id: Date.now(),
+                discipline: mode,
+                archer: appConfig.activeArcher,
+                date,
+                hand: runHand,
+                event,
+                venue,
+                bow,
+                quiver,
+                arrows
+            };
+
+            if (mode === 'horseback') {
+                const track = document.getElementById('hb-track').value;
+                const horse = document.getElementById('hb-horse').value;
+                const time = parseFloat(document.getElementById('hb-time').value) || 0;
+                if (hbTargetMode === 'other') {
+                    const hits = hbValidRun ? Math.max(0, parseInt(document.getElementById('hb-other-hits').value, 10) || 0) : 0;
+                    const total = Math.max(1, parseInt(document.getElementById('hb-other-total').value, 10) || 1);
+                    Object.assign(entry, {
+                        track,
+                        horse,
+                        targetMode: 'other',
+                        otherTarget: hbOtherTarget,
+                        ihaaEnabled: false,
+                        validRun: hbValidRun,
+                        seriesInfo: hbSeriesMode === 'series' ? `Run ${hbSeriesRunNum}/6` : '',
+                        rawPts: hits,
+                        totalScore: hits,
+                        arrowsCount: total,
+                        time
+                    });
+                } else {
+                    const rawPts = parseFloat(document.getElementById('hb-pts').value) || 0;
+                    const arrowsCount = parseInt(document.getElementById('hb-arrows-count').value, 10) || 0;
+                    const threePlus = document.getElementById('hb-three-plus').checked;
+                    const calc = calcIhaaScore(track, rawPts, time, arrowsCount, threePlus, hbIhaaEnabled, hbValidRun);
+
+                    Object.assign(entry, {
+                        track,
+                        horse,
+                        targetMode: '5pt',
+                        ihaaEnabled: hbIhaaEnabled,
+                        validRun: hbValidRun,
+                        seriesInfo: hbSeriesMode === 'series' ? `Run ${hbSeriesRunNum}/6` : '',
+                        rawPts,
+                        totalScore: calc.total,
+                        arrowsCount,
+                        time
+                    });
+                }
+            } else if (mode === 'ground') {
+                const distance = document.getElementById('gr-dist').value;
+                const targetType = document.getElementById('gr-target').value;
+                const optTime = parseFloat(document.getElementById('gr-opt-time').value);
+                if (groundScoreMode === 'points') {
+                    const arrowCount = Math.max(1, parseInt(document.getElementById('gr-pts-arrows').value, 10) || 1);
+                    const scoreVal = Math.max(0, parseInt(document.getElementById('gr-pts-total').value, 10) || 0);
+                    Object.assign(entry, {
+                        distance,
+                        targetType,
+                        scoreMode: 'points',
+                        arrowCount,
+                        scoreVal,
+                        time: !isNaN(optTime) && optTime > 0 ? optTime : null
+                    });
+                } else {
+                    const scoreVal = Math.max(0, parseInt(document.getElementById('gr-hits-scored').value, 10) || 0);
+                    const arrowCount = Math.max(1, parseInt(document.getElementById('gr-hits-total').value, 10) || 1);
+                    Object.assign(entry, {
+                        distance,
+                        targetType,
+                        scoreMode: 'hits',
+                        arrowCount,
+                        scoreVal,
+                        time: !isNaN(optTime) && optTime > 0 ? optTime : null
+                    });
+                }
+            } else {
+                const drawStyle = document.getElementById('sd-draw-style').value;
+                const arrowCount = Math.max(1, parseInt(document.getElementById('sd-arrow-count').value, 10) || 5);
+                const secs = getActiveSpeedSeconds() || 4.50;
+                const secPerArrow = +(secs / arrowCount).toFixed(2);
+                const optDist = document.getElementById('sd-opt-dist').value.trim();
+                const optPts = parseInt(document.getElementById('sd-opt-pts').value, 10);
+                Object.assign(entry, {
+                    drawStyle,
+                    arrowCount,
+                    time: secs,
+                    secPerArrow,
+                    optDist,
+                    optPts: !isNaN(optPts) ? optPts : null
+                });
+                resetStopwatch();
+            }
+
+            runs.unshift(entry);
+            saveStorage();
+            switchTab('home');
+            showToast('Run Saved!');
+        }
+
+        function repeatLastRunInLog() {
+            if (!runs.length) {
+                openLogWithMode('horseback');
+                return;
+            }
+            const r = runs[0];
+            openLogWithMode(r.discipline);
+            if (r.hand) setRunHand(r.hand);
+            if (r.venue && appConfig.venues.includes(r.venue)) document.getElementById('log-venue').value = r.venue;
+            if (r.event && appConfig.events.includes(r.event)) document.getElementById('log-event').value = r.event;
+            if (r.bow) {
+                document.getElementById('log-bow').value = r.bow;
+                applyGearSelectStyle('bows', document.getElementById('log-bow'));
+            }
+            if (r.quiver) {
+                document.getElementById('log-quiver').value = r.quiver;
+                applyGearSelectStyle('quivers', document.getElementById('log-quiver'));
+            }
+            if (r.arrows) {
+                document.getElementById('log-arrows').value = r.arrows;
+                applyGearSelectStyle('arrows', document.getElementById('log-arrows'));
+            }
+            if (r.discipline === 'horseback') {
+                if (r.track) document.getElementById('hb-track').value = r.track;
+                if (r.horse) document.getElementById('hb-horse').value = r.horse;
+                handleHbTrackChange();
+            } else if (r.discipline === 'ground') {
+                if (r.distance) document.getElementById('gr-dist').value = r.distance;
+                if (r.targetType) document.getElementById('gr-target').value = r.targetType;
+                setGroundScoreMode(r.scoreMode || 'points');
+            } else if (r.discipline === 'speed') {
+                if (r.drawStyle) document.getElementById('sd-draw-style').value = r.drawStyle;
+                if (r.arrowCount) document.getElementById('sd-arrow-count').value = r.arrowCount;
+                updateSpeedPace();
+            }
+            updateSessionSummary();
+            showToast('Loaded setup from Last Saved Run');
+        }
+
+        // Home Rendering
+        function renderHome() {
+            document.getElementById('home-welcome-title').textContent = `Eyes on the target, ${appConfig.activeArcher}!`;
+            document.getElementById('home-total-badge').textContent = `${runs.length} Run${runs.length === 1 ? '' : 's'} Logged`;
+
+            if (!runs.length) {
+                document.getElementById('last-mode-result').textContent = 'No runs saved yet';
+                document.getElementById('last-details').textContent = 'Tap a discipline above to log your first run';
+                document.getElementById('last-equipment-text').textContent = '—';
+                document.getElementById('home-recent-list').innerHTML = '<p class="text-xs text-slate-400 text-center py-3">No recent runs yet.</p>';
+                return;
+            }
+
+            const r = runs[0];
+            if (r.discipline === 'horseback') {
+                const scoreStr = r.targetMode === 'other'
+                    ? `${r.totalScore}/${r.arrowsCount} ${r.otherTarget} hits`
+                    : `${r.totalScore} pts`;
+                document.getElementById('last-mode-result').textContent = `Horseback Archery · ${scoreStr} (${r.time || 0}s)`;
+                document.getElementById('last-details').textContent = `${r.track} · ${r.horse} · ${r.date} · ${r.archer} (${r.hand})`;
+            } else if (r.discipline === 'ground') {
+                const res = r.scoreMode === 'hits'
+                    ? `${r.scoreVal}/${r.arrowCount} hits`
+                    : `${r.scoreVal} pts / ${r.arrowCount} arr`;
+                document.getElementById('last-mode-result').textContent = `Ground Archery · ${res}`;
+                document.getElementById('last-details').textContent = `${r.distance} · ${r.targetType} · ${r.date} · ${r.archer} (${r.hand})`;
+            } else {
+                document.getElementById('last-mode-result').textContent = `Speed Draw · ${r.secPerArrow}s/arrow (${r.time}s)`;
+                document.getElementById('last-details').textContent = `${r.drawStyle} · ${r.arrowCount} Arrows · ${r.date} · ${r.archer} (${r.hand})`;
+            }
+            document.getElementById('last-equipment-text').textContent = `${r.bow} · ${r.quiver} · ${r.arrows}`;
+
+            document.getElementById('home-recent-list').innerHTML = runs.slice(0, 3).map(buildRunCardHTML).join('');
+        }
+
+        function buildRunCardHTML(r, allowDelete = false) {
+            let badge, icon, title, mainStat, subStat;
+            if (r.discipline === 'horseback') {
+                badge = 'bg-purple-100 text-purple-800';
+                icon = 'fa-horse-head';
+                title = r.targetMode === 'other' ? `${r.track} (${r.otherTarget}) · ${r.horse}` : `${r.track} · ${r.horse}`;
+                mainStat = r.targetMode === 'other' ? `${r.totalScore}/${r.arrowsCount} hits` : `${r.totalScore} pts`;
+                subStat = `${r.time || 0}s`;
+            } else if (r.discipline === 'ground') {
+                badge = 'bg-fuchsia-100 text-fuchsia-800';
+                icon = 'fa-bullseye';
+                title = `Ground ${r.distance} · ${r.targetType}`;
+                mainStat = r.scoreMode === 'hits' ? `${r.scoreVal}/${r.arrowCount} hits` : `${r.scoreVal} pts`;
+                subStat = `${r.arrowCount} arr`;
+            } else {
+                badge = 'bg-indigo-100 text-indigo-800';
+                icon = 'fa-stopwatch';
+                title = `Speed Draw · ${r.drawStyle}`;
+                mainStat = `${r.secPerArrow}s/arr`;
+                subStat = `${r.arrowCount} arr (${r.time}s)`;
+            }
+
+            const delBtn = allowDelete
+                ? `<button type="button" onclick="deleteRun(${r.id})" class="ml-2 text-slate-300 hover:text-rose-500 p-1" title="Delete Run"><i class="fa-solid fa-trash-can text-xs"></i></button>`
+                : '';
+
+            return `
+                <div class="bg-purple-50/40 border border-purple-100 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-xl ${badge} flex items-center justify-center shrink-0">
+                            <i class="fa-solid ${icon} text-xs"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-xs font-extrabold text-slate-900 block truncate">${title}</span>
+                            <span class="text-[10px] font-semibold text-slate-400 block truncate">${r.date} · ${r.archer} (${r.hand}) · ${r.bow}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center shrink-0">
+                        <div class="text-right">
+                            <span class="text-xs font-black text-purple-900 block">${mainStat}</span>
+                            <span class="text-[10px] font-semibold text-slate-500 block">${subStat}</span>
+                        </div>
+                        ${delBtn}
+                    </div>
+                </div>
+            `;
+        }
+
+        function deleteRun(id) {
+            showCustomDialog({
+                title: 'Delete Run?',
+                message: 'Remove this logged run from your history?',
+                confirmText: 'Delete',
+                confirmClass: 'bg-rose-600 text-white',
+                onConfirm: () => {
+                    runs = runs.filter(r => r.id !== id);
+                    saveStorage();
+                    renderHistory();
+                    renderHome();
+                    showToast('Run deleted');
+                }
+            });
+        }
+
+        // Progress Tab
+        function setProgCat(cat) {
+            activeProgCat = cat;
+            ['ALL', 'horseback', 'ground', 'speed'].forEach(c => {
+                document.getElementById('pcat-' + c).className = c === cat
+                    ? 'py-2 px-1 rounded-xl bg-purple-600 text-white text-[10px] font-extrabold text-center transition'
+                    : 'py-2 px-1 rounded-xl text-slate-600 text-[10px] font-bold text-center transition';
+            });
+            renderProgress();
+        }
+
+        function renderProgress() {
+            const list = activeProgCat === 'ALL' ? runs : runs.filter(r => r.discipline === activeProgCat);
+            document.getElementById('prog-stat-count').textContent = list.length;
+
+            if (!list.length) {
+                document.getElementById('prog-stat-best').textContent = '—';
+                document.getElementById('prog-stat-avg').textContent = '—';
+                document.getElementById('prog-bars-container').innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No runs logged in this category yet.</p>';
+                return;
+            }
+
+            if (activeProgCat === 'speed') {
+                const paces = list.map(r => r.secPerArrow || 0).filter(v => v > 0);
+                const best = paces.length ? Math.min(...paces).toFixed(2) + 's' : '—';
+                const avg = paces.length ? (paces.reduce((a, b) => a + b, 0) / paces.length).toFixed(2) + 's' : '—';
+                document.getElementById('prog-stat-best-lbl').textContent = 'Best Pace';
+                document.getElementById('prog-stat-avg-lbl').textContent = 'Avg Pace';
+                document.getElementById('prog-stat-best').textContent = best;
+                document.getElementById('prog-stat-avg').textContent = avg;
+                document.getElementById('prog-chart-title').textContent = 'Speed Draw Pace (sec/arrow)';
+            } else {
+                const vals = list.map(r => r.discipline === 'horseback' ? (r.totalScore || 0) : (r.scoreVal || 0));
+                const best = Math.max(...vals);
+                const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+                document.getElementById('prog-stat-best-lbl').textContent = 'Best Score';
+                document.getElementById('prog-stat-avg-lbl').textContent = 'Average';
+                document.getElementById('prog-stat-best').textContent = best;
+                document.getElementById('prog-stat-avg').textContent = avg;
+                document.getElementById('prog-chart-title').textContent = 'Recent Score Trend';
+            }
+
+            const recent = list.slice(0, 6);
+            const numericVals = recent.map(r => {
+                if (r.discipline === 'horseback') return r.totalScore || 0;
+                if (r.discipline === 'ground') return r.scoreMode === 'hits' ? Math.round((r.scoreVal / Math.max(1, r.arrowCount)) * 100) : (r.scoreVal || 0);
+                return r.secPerArrow || 0;
+            });
+            const maxVal = Math.max(...numericVals, 1);
+
+            document.getElementById('prog-bars-container').innerHTML = recent.map((r, i) => {
+                const val = numericVals[i];
+                const pct = Math.max(12, Math.min(100, Math.round((val / maxVal) * 100)));
+                const label = r.discipline === 'horseback'
+                    ? `${r.date} · ${r.track} (${r.hand})`
+                    : r.discipline === 'ground'
+                        ? `${r.date} · ${r.distance} (${r.hand})`
+                        : `${r.date} · ${r.drawStyle} (${r.hand})`;
+                const valLabel = r.discipline === 'speed'
+                    ? `${r.secPerArrow}s/arr`
+                    : (r.discipline === 'ground' && r.scoreMode === 'hits' ? `${r.scoreVal}/${r.arrowCount} (${val}%)` : `${val} pts`);
+                return `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-slate-600 truncate">${label}</span>
+                            <span class="font-extrabold text-purple-900 shrink-0">${valLabel}</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-purple-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-purple-600 to-fuchsia-500 rounded-full" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // History Tab
+        function setHistCat(cat) {
+            activeHistCat = cat;
+            ['ALL', 'horseback', 'ground', 'speed'].forEach(c => {
+                document.getElementById('hcat-' + c).className = c === cat
+                    ? 'py-1.5 px-1 rounded-xl bg-purple-600 text-white text-[10px] font-extrabold text-center transition'
+                    : 'py-1.5 px-1 rounded-xl text-slate-600 text-[10px] font-bold text-center transition';
+            });
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const q = (document.getElementById('hist-search')?.value || '').toLowerCase().trim();
+            const filtered = runs.filter(r => {
+                if (activeHistCat !== 'ALL' && r.discipline !== activeHistCat) return false;
+                if (!q) return true;
+                return JSON.stringify(r).toLowerCase().includes(q);
+            });
+            document.getElementById('full-history-list').innerHTML = filtered.length
+                ? filtered.map(r => buildRunCardHTML(r, true)).join('')
+                : '<div class="bg-white rounded-3xl p-6 text-center text-xs text-slate-400 border border-purple-100">No matching runs found.</div>';
+        }
+
+        // Manage Tab (Grouped Category Pills + Collapsible Accordions)
+        const MANAGE_GROUPS = {
+            archers_gear: [
+                { key: 'archers', label: 'Archers', isGear: false },
+                { key: 'bows', label: 'Bows', isGear: true },
+                { key: 'quivers', label: 'Quivers', isGear: true },
+                { key: 'arrows', label: 'Arrows & Fletching', isGear: true },
+                { key: 'drawStyles', label: 'Draw Styles', isGear: false }
+            ],
+            venues_events: [
+                { key: 'venues', label: 'Venues', isGear: false },
+                { key: 'events', label: 'Events / Session Types', isGear: false }
+            ],
+            tracks_targets: [
+                { key: 'tracks', label: 'Tracks', isGear: false },
+                { key: 'targets', label: 'Targets', isGear: false }
+            ],
+            horses_standing: [
+                { key: 'horses', label: 'Horses', isGear: false },
+                { key: 'distances', label: 'Standing Distances', isGear: false }
+            ]
+        };
+
+        function setManageCat(cat) {
+            activeManageCat = cat;
+            Object.keys(MANAGE_GROUPS).forEach(k => {
+                document.getElementById('mcat-' + k).className = k === cat
+                    ? 'px-3.5 py-2 rounded-2xl bg-purple-600 text-white text-xs font-extrabold shadow-2xs transition'
+                    : 'px-3.5 py-2 rounded-2xl bg-slate-100 text-slate-600 text-xs font-bold transition';
+            });
+            renderManageAccordions();
+        }
+
+        function renderManageAccordions() {
+            const groups = MANAGE_GROUPS[activeManageCat] || [];
+            const container = document.getElementById('manage-accordions-list');
+            container.innerHTML = groups.map(g => {
+                const items = appConfig[g.key] || [];
+                const accBodyId = `macc-body-${g.key}`;
+                const accChevId = `macc-chev-${g.key}`;
+                const addFn = g.isGear
+                    ? `quickAddGear('${g.key}', '${g.key === 'bows' ? 'log-bow' : g.key === 'quivers' ? 'log-quiver' : 'log-arrows'}', 'Add ${g.label}')`
+                    : `addManageSimpleItem('${g.key}', '${g.label}')`;
+
+                const rowsHtml = items.map((item, idx) => {
+                    const name = g.isGear ? item.name : item;
+                    const colorDot = g.isGear
+                        ? `<span class="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0" style="background:${item.color};"></span>`
+                        : '';
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-purple-50/50 border border-purple-100 rounded-xl px-3 py-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                ${colorDot}
+                                <span class="text-xs font-extrabold text-slate-800 truncate">${name}</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="renameManageItem('${g.key}', ${idx}, ${g.isGear})" class="text-[11px] font-bold text-purple-700 hover:underline">Rename</button>
+                                ${items.length > 1 ? `<button type="button" onclick="deleteManageItem('${g.key}', ${idx})" class="text-[11px] font-bold text-rose-500 hover:underline">Delete</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="border border-slate-200/90 rounded-2xl px-3.5 py-2.5 bg-white">
+                        <div class="flex items-center justify-between">
+                            <button type="button" onclick="toggleDrawer('${accBodyId}', '${accChevId}')" class="flex items-center gap-2 text-left py-1">
+                                <i id="${accChevId}" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
+                                <span class="text-xs font-extrabold text-slate-900">${g.label}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-extrabold">${items.length}</span>
+                            </button>
+                            <button type="button" onclick="${addFn}; setTimeout(renderManageAccordions, 300);" class="text-xs font-extrabold text-purple-700 hover:underline">+ Add</button>
+                        </div>
+                        <div id="${accBodyId}" class="hidden pt-2.5 mt-2 border-t border-slate-100 space-y-1.5">
+                            ${rowsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addManageSimpleItem(key, label) {
+            showCustomDialog({
+                title: `Add ${label}`,
+                message: 'Enter a new item name:',
+                showInput: true,
+                placeholder: 'Enter name...',
+                confirmText: 'Add',
+                onConfirm: (val) => {
+                    if (!val) return;
+                    if (!appConfig[key].includes(val)) {
+                        appConfig[key].push(val);
+                        saveStorage();
+                        populateDropdowns();
+                        renderManageAccordions();
+                        showToast(`Added "${val}"`);
+                    }
+                }
+            });
+        }
+
+        function renameManageItem(key, idx, isGear) {
+            const current = isGear ? appConfig[key][idx].name : appConfig[key][idx];
+            showCustomDialog({
+                title: 'Rename Item',
+                message: `Rename "${current}":`,
+                showInput: true,
+                defaultValue: current,
+                confirmText: 'Save',
+                onConfirm: (val) => {
+                    if (!val) return;
+                    if (isGear) appConfig[key][idx].name = val;
+                    else {
+                        if (key === 'archers' && appConfig.activeArcher === current) {
+                            appConfig.activeArcher = val;
+                        }
+                        appConfig[key][idx] = val;
+                    }
+                    saveStorage();
+                    populateDropdowns();
+                    renderManageAccordions();
+                    renderHome();
+                    showToast('Renamed!');
+                }
+            });
+        }
+
+        function deleteManageItem(key, idx) {
+            const current = typeof appConfig[key][idx] === 'object' ? appConfig[key][idx].name : appConfig[key][idx];
+            showCustomDialog({
+                title: 'Remove Item?',
+                message: `Remove "${current}" from your saved list?`,
+                confirmText: 'Remove',
+                confirmClass: 'bg-rose-600 text-white',
+                onConfirm: () => {
+                    appConfig[key].splice(idx, 1);
+                    if (key === 'archers' && !appConfig.archers.includes(appConfig.activeArcher)) {
+                        appConfig.activeArcher = appConfig.archers[0];
+                    }
+                    saveStorage();
+                    populateDropdowns();
+                    renderManageAccordions();
+                    renderHome();
+                    showToast('Removed');
+                }
+            });
+        }
+
+        // Backups & CSV
+        function exportBackupJson() {
+            const blob = new Blob([JSON.stringify({ appConfig, runs }, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `purple-hwasal-backup-${getTodayYYMMDD().replace(/\//g, '-')}.json`;
+            a.click();
+            showToast('Backup JSON saved');
+        }
+
+        function importBackupJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.appConfig) appConfig = Object.assign({}, DEFAULT_CONFIG, parsed.appConfig);
+                    if (Array.isArray(parsed.runs)) runs = parsed.runs;
+                    saveStorage();
+                    populateDropdowns();
+                    renderManageAccordions();
+                    renderHome();
+                    showToast('Backup restored!');
+                } catch (err) {
+                    showToast('Invalid backup file');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportRunsCsv() {
+            const headers = ['Date', 'Discipline', 'Archer', 'Hand', 'Event', 'Venue', 'Track/Distance/Style', 'Horse/Target', 'Bow', 'Quiver', 'Arrows', 'Score/Hits', 'ArrowCount', 'TimeSec', 'SecPerArrow'];
+            const rows = runs.map(r => [
+                r.date,
+                r.discipline,
+                r.archer,
+                r.hand,
+                r.event || '',
+                r.venue || '',
+                r.track || r.distance || r.drawStyle || '',
+                r.horse || r.targetType || '',
+                r.bow || '',
+                r.quiver || '',
+                r.arrows || '',
+                r.discipline === 'horseback' ? r.totalScore : (r.scoreVal ?? ''),
+                r.arrowsCount || r.arrowCount || '',
+                r.time || '',
+                r.secPerArrow || ''
+            ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `purple-hwasal-runs-${getTodayYYMMDD().replace(/\//g, '-')}.csv`;
+            a.click();
+            showToast('CSV downloaded');
+        }
+
+        function loadSampleRuns() {
+            runs = JSON.parse(JSON.stringify(SAMPLE_RUNS));
+            saveStorage();
+            renderHome();
+            showToast('Sample runs loaded');
+        }
+
+        function confirmClearAllRuns() {
+            showCustomDialog({
+                title: 'Clear All Runs?',
+                message: 'This will permanently erase all logged runs on this device. Your equipment and venues will remain saved.',
+                confirmText: 'Clear All',
+                confirmClass: 'bg-rose-600 text-white',
+                onConfirm: () => {
+                    runs = [];
+                    saveStorage();
+                    renderHome();
+                    showToast('All runs cleared');
+                }
+            });
+        }
+
+        // Initialize App on Window Load
+        window.onload = function () {
+            loadStorage();
+            document.getElementById('log-date').value = getTodayYYMMDD();
+            populateDropdowns();
+            buildRingGrid('hb-rings-grid');
+            buildRingGrid('gr-rings-grid');
+            renderHbSeriesPills();
+            handleHbTrackChange();
+            updateGroundSummary();
+            updateSessionSummary();
+            renderHome();
+        };
+    </script>
+</body>
+</html>
