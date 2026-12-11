@@ -94,9 +94,9 @@
                         <path d="M51 24 C 57 32, 61 41, 61 50 C 61 59, 57 68, 51 76 C 55 68, 58 59, 58 50 C 58 41, 55 32, 51 24 Z" fill="url(#bowInnerGrad)" />
                         <rect x="60.5" y="44" width="7.5" height="12" rx="3" fill="#6B21A8" />
                         <line x1="16" y1="50" x2="83" y2="50" stroke="url(#arrowGrad)" stroke-width="3.2" stroke-linecap="round" />
-                        <path d="M17 50 L 12 44.5 L 22 44.5 L 25.5 50 Z" fill="#F3E8FF" />
-                        <path d="M17 50 L 12 55.5 L 22 55.5 L 25.5 50 Z" fill="#D8B4FE" />
                         <polygon points="79,43.5 92,50 79,56.5 82,50" fill="#FFFFFF" />
+                        <path d="M18 50 L25 44 L31 44 L25 50 Z" fill="#F3E8FF" />
+                        <path d="M18 50 L25 56 L31 56 L25 50 Z" fill="#E9D5FF" />
                     </svg>
                 </div>
                 <div class="min-w-0">
@@ -197,8 +197,8 @@
                 <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-purple-600 block">Active Session & Gear</span>
-                        <p id="summary-session-line" class="text-sm font-extrabold text-slate-900 truncate mt-0.5">Stable 1 · Tower 90 · Horse 1</p>
-                        <p id="summary-gear-line" class="text-xs font-semibold text-slate-500 truncate mt-0.5">Normal Training · Bow 1 (30#) · 3 x 3 inch</p>
+                        <p id="summary-session-line" class="text-sm font-extrabold text-slate-900 truncate mt-0.5">Venue 1 · Tower 90 · Horse 1</p>
+                        <p id="summary-gear-line" class="text-xs font-semibold text-slate-500 truncate mt-0.5">Normal Training · Bow 1 (30#) · Hip Quiver · 3 x 3 inch</p>
                     </div>
                     <button type="button" onclick="toggleSetupDrawer()" class="shrink-0 px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200/80 text-xs font-bold flex items-center gap-1.5 transition">
                         <span id="toggle-setup-text">Change</span>
@@ -213,7 +213,7 @@
                         <label for="input-date" class="text-xs font-bold uppercase tracking-wider text-slate-500">
                             <i class="fa-regular fa-calendar mr-1 text-purple-400"></i> Date
                         </label>
-                        <input type="date" id="input-date" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <input type="date" lang="en" id="input-date" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-400">
                     </div>
 
                     <!-- Session / Event Dropdown -->
@@ -227,11 +227,11 @@
                         <select id="select-event" onchange="selectEvent(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400"></select>
                     </div>
 
-                    <!-- Stable Dropdown -->
+                    <!-- Venue Dropdown -->
                     <div class="pt-2 border-t border-slate-100">
                         <div class="flex justify-between items-center mb-1.5">
                             <label for="select-stable" class="text-xs font-bold uppercase tracking-wider text-slate-500">
-                                <i class="fa-solid fa-warehouse mr-1 text-purple-400"></i> Stable
+                                <i class="fa-solid fa-location-dot mr-1 text-purple-400"></i> Venue
                             </label>
                             <button type="button" onclick="quickAddPrompt('stable')" class="text-xs font-bold text-purple-700 hover:text-purple-800">+ Add</button>
                         </div>
@@ -242,7 +242,7 @@
                     <div class="pt-2 border-t border-slate-100">
                         <div class="flex justify-between items-center mb-1.5">
                             <label for="select-course" class="text-xs font-bold uppercase tracking-wider text-slate-500">
-                                <i class="fa-solid fa-route mr-1 text-purple-400"></i> Track / Mode <span id="active-stable-track-label" class="text-slate-600 normal-case font-bold"></span>
+                                <i class="fa-solid fa-route mr-1 text-purple-400"></i> Track / Mode
                             </label>
                             <button type="button" onclick="quickAddPrompt('course')" class="text-xs font-bold text-purple-700 hover:text-purple-800">+ Add</button>
                         </div>
@@ -286,6 +286,18 @@
                         <select id="select-bow" onchange="selectBow(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400"></select>
                     </div>
 
+                    <!-- Quiver Dropdown -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="select-quiver" class="text-xs font-bold uppercase tracking-wider text-slate-500 inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-bag-shopping text-purple-400 text-xs"></i>
+                                <span>Quiver</span>
+                            </label>
+                            <button type="button" onclick="quickAddPrompt('quiver')" class="text-xs font-bold text-purple-700 hover:text-purple-800">+ Add</button>
+                        </div>
+                        <select id="select-quiver" onchange="selectQuiver(this.value)" class="w-full rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400"></select>
+                    </div>
+
                     <!-- Arrows Dropdown -->
                     <div class="pt-2 border-t border-slate-100">
                         <div class="flex justify-between items-center mb-1.5">
@@ -300,7 +312,7 @@
                             </label>
                             <button type="button" onclick="quickAddPrompt('arrow')" class="text-xs font-bold text-purple-700 hover:text-purple-800">+ Add</button>
                         </div>
-                        <select id="select-arrow" onchange="selectArrow(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400"></select>
+                        <select id="select-arrow" onchange="selectArrow(this.value)" class="w-full rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400 transition-colors"></select>
                     </div>
 
                     <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
@@ -421,7 +433,8 @@
                         <div class="pt-1.5 border-t border-purple-200/70 flex items-center justify-between">
                             <button type="button" onclick="toggleTargetFacesDrawer()" class="text-xs font-extrabold uppercase tracking-wider text-slate-700 hover:text-purple-800 flex items-center gap-1.5 py-1 text-left">
                                 <i id="target-faces-chevron" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform"></i>
-                                <span id="target-faces-toggle-label">Tap Individual Target Faces (Optional)</span>
+                                <i class="fa-solid fa-bullseye text-purple-600 text-xs"></i>
+                                <span id="target-faces-toggle-label">Individual Target Faces (Optional)</span>
                             </button>
                             <button type="button" onclick="resetBreakdown()" class="text-[11px] font-bold text-rose-500 hover:underline shrink-0">Reset</button>
                         </div>
@@ -532,41 +545,40 @@
                 </div>
                 
                 <div class="grid grid-cols-2 gap-2">
-                    <select id="filter-archer" onchange="renderAnalytics()" class="bg-purple-50/70 border border-purple-200 rounded-xl px-3 py-2 text-xs font-bold text-purple-950">
-                        <option value="ALL">All Archers</option>
+                    <select id="filter-archer" onchange="renderAnalytics()" class="w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="ALL">Archers</option>
                     </select>
-                    <select id="filter-event" onchange="renderAnalytics()" class="bg-purple-50/70 border border-purple-200 rounded-xl px-3 py-2 text-xs font-bold text-purple-950">
-                        <option value="ALL">All Sessions / Events</option>
+                    <select id="filter-event" onchange="renderAnalytics()" class="w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="ALL">Sessions / Events</option>
                     </select>
-                    <select id="filter-course" onchange="renderAnalytics()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700">
-                        <option value="ALL">All Tracks / Courses</option>
+                    <select id="filter-course" onchange="renderAnalytics()" class="w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="ALL">Tracks</option>
                     </select>
-                    <select id="filter-target" onchange="renderAnalytics()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700">
-                        <option value="ALL">All Target Types</option>
+                    <select id="filter-target" onchange="renderAnalytics()" class="w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="ALL">Target Types</option>
                     </select>
-                    <select id="filter-ihaa" onchange="renderAnalytics()" class="bg-purple-50/70 border border-purple-200 rounded-xl px-3 py-2 text-xs font-bold text-purple-950">
-                        <option value="ALL">All Scoring Rules</option>
-                        <option value="IHAA_ALL">IHAA Official Only</option>
-                        <option value="IHAA_tower90">IHAA Tower 90</option>
-                        <option value="IHAA_raid233">IHAA Raid 2-3-3</option>
-                        <option value="IHAA_raid234">IHAA Raid 2-3-4</option>
-                        <option value="PRACTICE">Practice Runs Only</option>
+                    <select id="filter-stable" onchange="renderAnalytics()" class="w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="ALL">Venues</option>
                     </select>
-                    <select id="filter-stable" onchange="renderAnalytics()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700">
-                        <option value="ALL">All Stables</option>
+                    <select id="filter-horse" onchange="renderAnalytics()" class="w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="ALL">Horses</option>
                     </select>
-                    <select id="filter-horse" onchange="renderAnalytics()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700">
-                        <option value="ALL">All Horses</option>
+                    <select id="filter-distance" onchange="renderAnalytics()" class="w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="ALL">Standing</option>
                     </select>
-                    <select id="filter-distance" onchange="renderAnalytics()" class="bg-emerald-50/70 border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold text-emerald-900">
-                        <option value="ALL">All Standing</option>
+                    <select id="filter-bow" onchange="renderAnalytics()" class="w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="ALL">Bows</option>
                     </select>
-                    <select id="filter-bow" onchange="renderAnalytics()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700">
-                        <option value="ALL">All Bows</option>
+                    <select id="filter-arrow" onchange="renderAnalytics()" class="w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="ALL">Arrows</option>
                     </select>
-                    <select id="filter-arrow" onchange="renderAnalytics()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700">
-                        <option value="ALL">All Arrows</option>
+                    <select id="filter-quiver" onchange="renderAnalytics()" class="w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="ALL">Quivers</option>
                     </select>
+                    <label class="w-full bg-purple-50/80 border-[1.5px] border-purple-300/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2 cursor-pointer select-none shadow-2xs">
+                        <span class="text-xs font-extrabold text-purple-950">IHAA Rules</span>
+                        <input type="checkbox" id="filter-ihaa-only" onchange="renderAnalytics()" class="w-4 h-4 accent-purple-600 rounded shrink-0">
+                    </label>
                 </div>
             </div>
 
@@ -620,23 +632,70 @@
 
         <!-- VIEW 3: HISTORY LOG -->
         <section id="view-history" class="hidden space-y-3 animate-slide-up">
-            <div class="flex items-center justify-between px-1 gap-2 flex-wrap">
-                <h2 class="text-sm font-bold text-slate-800 shrink-0">Training History</h2>
-                <div class="flex flex-wrap gap-1.5">
-                    <select id="history-filter-archer" onchange="renderHistory()" class="bg-purple-50 border border-purple-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-purple-900">
-                        <option value="ALL">All Archers</option>
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-purple-100/80 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-clock-rotate-left text-purple-500 mr-1.5"></i> Training History</h2>
+                    <button type="button" onclick="resetHistoryFilters()" class="text-xs font-bold text-purple-700">Reset</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="history-filter-archer" onchange="renderHistory()" class="w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="ALL">Archers</option>
                     </select>
-                    <select id="history-filter-ihaa" onchange="renderHistory()" class="bg-purple-50 border border-purple-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-purple-900">
-                        <option value="ALL">All Rules</option>
-                        <option value="IHAA_ALL">IHAA Only</option>
-                        <option value="IHAA_tower90">Tower 90</option>
-                        <option value="IHAA_raid233">Raid 2-3-3</option>
-                        <option value="IHAA_raid234">Raid 2-3-4</option>
-                        <option value="PRACTICE">Practice Only</option>
+                    <select id="history-filter-target" onchange="renderHistory()" class="w-full rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <option value="ALL">Targets</option>
                     </select>
-                    <select id="history-filter-target" onchange="renderHistory()" class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700">
-                        <option value="ALL">All Targets</option>
-                    </select>
+                </div>
+
+                <!-- Single Date or Date Range Filter (English) -->
+                <div class="bg-purple-50/70 border border-purple-200/80 rounded-xl p-2.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-900">
+                            <i class="fa-regular fa-calendar mr-1 text-purple-600"></i> Date Filter
+                        </span>
+                        <div class="inline-flex bg-white border border-purple-200 rounded-lg p-0.5 text-[10px] font-bold">
+                            <button type="button" id="hist-date-mode-single" onclick="setHistoryDateMode('single')" class="px-2 py-0.5 rounded-md bg-purple-600 text-white font-extrabold transition">Single Day</button>
+                            <button type="button" id="hist-date-mode-range" onclick="setHistoryDateMode('range')" class="px-2 py-0.5 rounded-md text-slate-600 transition">Date Range</button>
+                        </div>
+                    </div>
+
+                    <!-- Single Day Picker -->
+                    <div id="hist-date-single-wrap" class="flex items-center gap-2">
+                        <input type="date" lang="en" id="history-filter-date" onchange="renderHistory()" aria-label="Select date" class="w-full rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        <button type="button" onclick="document.getElementById('history-filter-date').value=''; renderHistory();" class="px-2.5 py-1.5 rounded-xl bg-white border border-purple-200 text-[11px] font-bold text-slate-600 hover:text-purple-700 shrink-0">All</button>
+                    </div>
+
+                    <!-- Date Range Pickers -->
+                    <div id="hist-date-range-wrap" class="hidden grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="history-filter-date-from" class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-0.5">From</label>
+                            <input type="date" lang="en" id="history-filter-date-from" onchange="renderHistory()" aria-label="From date" class="w-full rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        </div>
+                        <div>
+                            <label for="history-filter-date-to" class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-0.5">To</label>
+                            <input type="date" lang="en" id="history-filter-date-to" onchange="renderHistory()" aria-label="To date" class="w-full rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                        </div>
+                    </div>
+                </div>
+
+                <label class="w-full bg-purple-50/80 border-[1.5px] border-purple-300/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2 cursor-pointer select-none shadow-2xs">
+                    <span class="text-xs font-extrabold text-purple-950">IHAA Rules Only</span>
+                    <input type="checkbox" id="history-filter-ihaa-only" onchange="renderHistory()" class="w-4 h-4 accent-purple-600 rounded shrink-0">
+                </label>
+            </div>
+
+            <!-- Filtered History Quick Stats Strip -->
+            <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white p-2.5 rounded-2xl shadow-sm border border-purple-100/80 text-center">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Runs</span>
+                    <span id="hist-stat-runs" class="text-base font-extrabold text-slate-900">0</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-2xl shadow-sm border border-purple-100/80 text-center">
+                    <span id="hist-stat-avg-label" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Avg Score</span>
+                    <span id="hist-stat-avg" class="text-base font-extrabold text-purple-600">0</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-2xl shadow-sm border border-purple-100/80 text-center">
+                    <span id="hist-stat-best-label" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Best Run</span>
+                    <span id="hist-stat-best" class="text-base font-extrabold text-emerald-600">0</span>
                 </div>
             </div>
 
@@ -645,27 +704,23 @@
 
         <!-- VIEW 4: CENTRAL MANAGE HUB -->
         <section id="view-manage" class="hidden space-y-3 animate-slide-up">
-            <!-- Collapsible 1: Manage Gear, Stables & Events -->
+            <!-- Collapsible 1: Manage Gear, Venues & Events -->
             <div class="bg-white rounded-2xl shadow-sm border border-purple-100/80 overflow-hidden">
                 <button type="button" onclick="toggleManageSection('gear')" class="w-full p-4 flex items-center justify-between text-left hover:bg-purple-50/40 transition">
                     <div>
-                        <h2 class="text-sm font-bold text-slate-900"><i class="fa-solid fa-sliders text-purple-500 mr-1.5"></i> Manage Gear, Stables & Events</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Add, rename, or retire horses, tracks, bows & arrows</p>
+                        <h2 class="text-sm font-bold text-slate-900"><i class="fa-solid fa-sliders text-purple-500 mr-1.5"></i> Manage Archers, Venues & Gear</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Add, rename, or retire venues, horses, tracks & equipment</p>
                     </div>
                     <i id="manage-chevron-gear" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform rotate-180"></i>
                 </button>
 
                 <div id="manage-body-gear" class="px-4 pb-4 pt-1 border-t border-slate-100 space-y-4">
-                    <!-- Category Tabs -->
-                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 pt-2">
-                        <button type="button" onclick="setGearCategory('horses')" id="gear-tab-horses" class="gear-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-purple-500/85 text-white shadow-2xs">Horses</button>
-                        <button type="button" onclick="setGearCategory('standing')" id="gear-tab-standing" class="gear-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Standing</button>
-                        <button type="button" onclick="setGearCategory('events')" id="gear-tab-events" class="gear-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Events / Sessions</button>
-                        <button type="button" onclick="setGearCategory('tracks')" id="gear-tab-tracks" class="gear-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Tracks</button>
-                        <button type="button" onclick="setGearCategory('bows')" id="gear-tab-bows" class="gear-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Bows</button>
-                        <button type="button" onclick="setGearCategory('arrows')" id="gear-tab-arrows" class="gear-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Arrows</button>
-                        <button type="button" onclick="setGearCategory('targets')" id="gear-tab-targets" class="gear-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Targets</button>
-                        <button type="button" onclick="setGearCategory('stables')" id="gear-tab-stables" class="gear-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Stables & Archers</button>
+                    <!-- Category Tabs (4 clean grouped tabs) -->
+                    <div class="flex flex-wrap gap-1.5 pt-2">
+                        <button type="button" onclick="setGearCategory('archersEquipment')" id="gear-tab-archersEquipment" class="gear-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-purple-500/85 text-white shadow-2xs">Archers & Equipment</button>
+                        <button type="button" onclick="setGearCategory('venuesEvents')" id="gear-tab-venuesEvents" class="gear-cat-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Venues & Events</button>
+                        <button type="button" onclick="setGearCategory('tracksTargets')" id="gear-tab-tracksTargets" class="gear-cat-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Tracks & Targets</button>
+                        <button type="button" onclick="setGearCategory('horsesStanding')" id="gear-tab-horsesStanding" class="gear-cat-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Horses & Standing</button>
                     </div>
 
                     <!-- Active Category Content -->
@@ -821,6 +876,10 @@
     <div id="quick-add-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[60] hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4 animate-slide-up">
             <h3 id="quick-add-title" class="text-base font-bold text-slate-900">Add New Item</h3>
+            <div id="quick-add-venue-picker-wrap" class="hidden space-y-1">
+                <label for="quick-add-venue-select" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Venue</label>
+                <select id="quick-add-venue-select" onchange="selectedStable=this.value" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400"></select>
+            </div>
             <input type="text" id="quick-add-input" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmQuickAdd();}" placeholder="Enter name..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-400">
             <p id="quick-add-delete-hint" class="hidden text-[11px] text-slate-400 leading-relaxed">Deleting removes this from your active Log Run options, while keeping all past scores & Progress filters intact.</p>
             <div class="flex space-x-2">
@@ -858,7 +917,7 @@
             </div>
             <div>
                 <h3 id="saved-modal-title" class="text-base font-extrabold text-slate-900">Training Run Saved!</h3>
-                <p id="saved-modal-subtitle" class="text-xs font-medium text-slate-500 mt-0.5">Stable 1 · Tower 90 · Horse 1</p>
+                <p id="saved-modal-subtitle" class="text-xs font-medium text-slate-500 mt-0.5">Venue 1 · Tower 90 · Horse 1</p>
                 <div id="saved-modal-ha-badge" class="hidden mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300/80 text-xs font-extrabold">
                     <i class="fa-solid fa-award text-amber-600"></i>
                     <span id="saved-modal-ha-text">HA4 Pace (6-run: 66 pts)</span>
@@ -909,14 +968,17 @@
         const DEFAULT_ARCHERS = ["Me"];
 
         const DEFAULT_STABLES = {
-            "Stable 1": ["Horse 1", "Horse 2"],
-            "Stable 2": ["Horse 3", "Horse 4"]
+            "Venue 1": ["Horse 1", "Horse 2"],
+            "Venue 2": ["Horse 3", "Horse 4"]
         };
 
-        const DEFAULT_STABLE_COURSES = {
-            "Stable 1": ["Tower 90", "Raid 233", "Raid 234", "Circle Track"],
-            "Stable 2": ["Tower 90", "Raid 233", "Raid 234", "Main Track"]
-        };
+        const DEFAULT_COURSES = [
+            "Tower 90",
+            "Raid 233",
+            "Raid 234",
+            "Circle Track",
+            "Main Track"
+        ];
 
         const DEFAULT_STANDING_DISTANCES = [
             "7m", "8m", "9m", "10m", "11m", "12m", "13m", "14m", "15m", "16m", "17m", "18m", "19m", "20m",
@@ -933,6 +995,12 @@
             "4 x 3 inch",
             "3 x 4 inch",
             "Flu-Flu"
+        ];
+
+        const DEFAULT_QUIVERS = [
+            "Hip Quiver",
+            "Belt Quiver",
+            "Back Quiver"
         ];
 
         const DEFAULT_HIT_TARGETS = [
@@ -961,10 +1029,11 @@
         let appState = {
             archers: [...DEFAULT_ARCHERS],
             stables: JSON.parse(JSON.stringify(DEFAULT_STABLES)),
-            stableCourses: JSON.parse(JSON.stringify(DEFAULT_STABLE_COURSES)),
+            courses: [...DEFAULT_COURSES],
             standingDistances: [...DEFAULT_STANDING_DISTANCES],
             bows: [...DEFAULT_BOWS],
             arrows: [...DEFAULT_ARROWS],
+            quivers: [...DEFAULT_QUIVERS],
             hitTargets: [...DEFAULT_HIT_TARGETS],
             events: [...DEFAULT_EVENTS],
             runs: createInitialSampleRuns()
@@ -991,10 +1060,16 @@
                 const saved = JSON.parse(raw);
                 if (Array.isArray(saved.archers) && saved.archers.length > 0) appState.archers = saved.archers;
                 if (saved.stables && typeof saved.stables === 'object') appState.stables = saved.stables;
-                if (saved.stableCourses && typeof saved.stableCourses === 'object') appState.stableCourses = saved.stableCourses;
+                if (Array.isArray(saved.courses) && saved.courses.length > 0) {
+                    appState.courses = saved.courses;
+                } else if (saved.stableCourses && typeof saved.stableCourses === 'object') {
+                    const merged = [...new Set(Object.values(saved.stableCourses).flat().filter(Boolean))];
+                    if (merged.length > 0) appState.courses = merged;
+                }
                 if (Array.isArray(saved.standingDistances) && saved.standingDistances.length > 0) appState.standingDistances = saved.standingDistances;
                 if (Array.isArray(saved.bows) && saved.bows.length > 0) appState.bows = saved.bows;
                 if (Array.isArray(saved.arrows) && saved.arrows.length > 0) appState.arrows = saved.arrows;
+                if (Array.isArray(saved.quivers) && saved.quivers.length > 0) appState.quivers = saved.quivers;
                 if (Array.isArray(saved.hitTargets) && saved.hitTargets.length > 0) appState.hitTargets = saved.hitTargets;
                 if (Array.isArray(saved.events) && saved.events.length > 0) appState.events = saved.events;
                 if (Array.isArray(saved.runs)) appState.runs = saved.runs;
@@ -1007,15 +1082,19 @@
 
         // Active Session Variables
         let selectedArcher = appState.archers[0] || DEFAULT_ARCHER;
-        let selectedStable = Object.keys(appState.stables)[0] || "Stable 1";
-        let selectedCourse = (appState.stableCourses[selectedStable] || [])[0] || "Tower 90";
+        let selectedStable = Object.keys(appState.stables)[0] || "Venue 1";
+        let selectedCourse = (appState.courses || [])[0] || "Tower 90";
         let selectedHorse = (appState.stables[selectedStable] || [])[0] || "Horse 1";
         let selectedDistance = appState.standingDistances.includes("15m") ? "15m" : (appState.standingDistances[0] || "15m");
         let selectedBow = appState.bows[0] || "";
         let selectedArrow = appState.arrows[0] || "";
+        let selectedQuiver = appState.quivers[0] || "";
         let selectedEvent = appState.events[0] || "Normal Training";
+        let expandedManageStables = {};
+        let expandedManageSubCards = {};
+        let historyDateMode = 'single'; // 'single' | 'range'
+        let selectedHitTarget = appState.hitTargets[0] || "Drum";
         let scoringMode = 'breakdown';
-        let selectedHitTarget = appState.hitTargets[0] || 'Drum';
         let targetRingCounts = [
             { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0, 0: 0 },
             { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0, 0: 0 },
@@ -1034,7 +1113,7 @@
             isValid: true
         };
         let editingRunId = null;
-        let activeManageCat = 'horses';
+        let activeManageCat = 'archersEquipment';
         let pendingQuickAddType = null;
         let pendingEditOldValue = null;
         let pendingConfirmCallback = null;
@@ -1051,20 +1130,95 @@
                 .replace(/'/g, '&#039;');
         }
 
+        const ARROW_COLOR_PALETTE = {
+            purple:   { hex: '#9333ea', dark: true },
+            violet:   { hex: '#7c3aed', dark: true },
+            lavender: { hex: '#c084fc', dark: false },
+            orange:   { hex: '#f97316', dark: false },
+            white:    { hex: '#ffffff', dark: false },
+            black:    { hex: '#1e293b', dark: true },
+            red:      { hex: '#ef4444', dark: true },
+            crimson:  { hex: '#dc2626', dark: true },
+            blue:     { hex: '#0284c7', dark: true },
+            navy:     { hex: '#1e3a8a', dark: true },
+            sky:      { hex: '#38bdf8', dark: false },
+            green:    { hex: '#16a34a', dark: true },
+            lime:     { hex: '#84cc16', dark: false },
+            yellow:   { hex: '#facc15', dark: false },
+            gold:     { hex: '#eab308', dark: false },
+            pink:     { hex: '#ec4899', dark: true },
+            magenta:  { hex: '#db2777', dark: true },
+            brown:    { hex: '#92400e', dark: true },
+            tan:      { hex: '#d97706', dark: false },
+            gray:     { hex: '#64748b', dark: true },
+            grey:     { hex: '#64748b', dark: true },
+            silver:   { hex: '#cbd5e1', dark: false },
+            turquoise:{ hex: '#14b8a6', dark: false },
+            teal:     { hex: '#0d9488', dark: true }
+        };
+
+        function getArrowColorStyle(arrowName) {
+            const text = String(arrowName || '').toLowerCase();
+            if (!text) return null;
+
+            const matches = [];
+            Object.keys(ARROW_COLOR_PALETTE).forEach(key => {
+                const regex = new RegExp(`\\b${key}\\b`, 'i');
+                const m = regex.exec(text);
+                if (m) matches.push({ key, index: m.index, ...ARROW_COLOR_PALETTE[key] });
+            });
+
+            if (matches.length === 0) return null;
+            matches.sort((a, b) => a.index - b.index);
+
+            const c1 = matches[0];
+            const c2 = matches.length > 1 ? matches[1] : null;
+
+            if (c2) {
+                const isDark = c1.dark && c2.dark;
+                const textColor = isDark ? '#ffffff' : '#0f172a';
+                const textShadow = !isDark && (c1.dark || c2.dark)
+                    ? '0 0 3px rgba(255,255,255,0.95), 0 0 6px rgba(255,255,255,0.85)'
+                    : 'none';
+                return {
+                    inlineStyle: `background: linear-gradient(135deg, ${c1.hex} 0%, ${c1.hex} 50%, ${c2.hex} 50%, ${c2.hex} 100%) !important; color: ${textColor} !important; text-shadow: ${textShadow}; border-color: rgba(126, 34, 206, 0.55) !important;`,
+                    isDark
+                };
+            }
+
+            const textColor = c1.dark ? '#ffffff' : '#0f172a';
+            return {
+                inlineStyle: `background-color: ${c1.hex} !important; background-image: none; color: ${textColor} !important; border-color: ${c1.key === 'white' ? 'rgba(148, 163, 184, 0.8)' : 'rgba(126, 34, 206, 0.45)'} !important;`,
+                isDark: c1.dark
+            };
+        }
+
+        function applyArrowSelectColorStyle() {
+            const sel = document.getElementById('select-arrow');
+            if (!sel) return;
+            const colorInfo = getArrowColorStyle(selectedArrow);
+            if (!colorInfo) {
+                sel.removeAttribute('style');
+                return;
+            }
+            const arrowStroke = colorInfo.isDark ? '%23ffffff' : '%231e293b';
+            sel.setAttribute('style', `${colorInfo.inlineStyle} background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='${arrowStroke}' stroke-width='2.4'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 0.75rem center !important; background-size: 0.9rem !important;`);
+        }
+
         function showToast(msg, isError = false) {
             const toast = document.getElementById('toast');
             const box = document.getElementById('toast-box');
             const icon = document.getElementById('toast-icon');
             const text = document.getElementById('toast-msg');
-            if (!toast || !box || !text) return;
+            if (!toast || !text) return;
 
             text.innerText = msg;
             if (isError) {
                 box.className = 'bg-rose-600/95 backdrop-blur-xs text-white px-4 py-2.5 rounded-full shadow-xl border border-rose-300 text-xs font-bold flex items-center space-x-2';
-                if (icon) icon.className = 'fa-solid fa-circle-exclamation text-rose-100';
+                icon.className = 'fa-solid fa-circle-exclamation text-rose-100';
             } else {
                 box.className = 'bg-purple-600/90 backdrop-blur-xs text-white px-4 py-2.5 rounded-full shadow-xl border border-purple-300 text-xs font-bold flex items-center space-x-2';
-                if (icon) icon.className = 'fa-solid fa-circle-check text-purple-100';
+                icon.className = 'fa-solid fa-circle-check text-purple-100';
             }
 
             toast.classList.remove('opacity-0', '-translate-y-2');
@@ -1672,10 +1826,8 @@
             }
 
             const courseSelect = document.getElementById('select-course');
-            const stableCourses = [...(appState.stableCourses[selectedStable] || []), 'Standing'];
-            const uniqueCourses = [...new Set(stableCourses)];
-            const trackLabel = document.getElementById('active-stable-track-label');
-            if (trackLabel) trackLabel.innerText = `(${selectedStable})`;
+            const globalCourses = [...(appState.courses || []), 'Standing'];
+            const uniqueCourses = [...new Set(globalCourses)];
 
             if (courseSelect) {
                 courseSelect.innerHTML = uniqueCourses.map(c =>
@@ -1719,6 +1871,14 @@
                 arrowSelect.innerHTML = appState.arrows.map(a =>
                     `<option value="${escapeHtml(a)}" ${a === selectedArrow ? 'selected' : ''}>${escapeHtml(a)}</option>`
                 ).join('');
+                applyArrowSelectColorStyle();
+            }
+
+            const quiverSelect = document.getElementById('select-quiver');
+            if (quiverSelect) {
+                quiverSelect.innerHTML = appState.quivers.map(q =>
+                    `<option value="${escapeHtml(q)}" ${q === selectedQuiver ? 'selected' : ''}>${escapeHtml(q)}</option>`
+                ).join('');
             }
 
             const hitTargetBox = document.getElementById('hit-target-types');
@@ -1735,7 +1895,8 @@
         function updateSessionSummaryBar() {
             const mountText = selectedCourse === 'Standing' ? `Standing (${selectedDistance})` : (selectedHorse || 'No Horse');
             const line1 = `${selectedStable} · ${selectedCourse} · ${mountText}`;
-            const line2 = `${selectedEvent} · ${selectedBow} · ${selectedArrow}`;
+            const gearParts = [selectedEvent, selectedBow, selectedQuiver, selectedArrow].filter(Boolean);
+            const line2 = gearParts.join(' · ');
 
             const s1 = document.getElementById('summary-session-line');
             const s2 = document.getElementById('summary-gear-line');
@@ -1744,14 +1905,19 @@
 
             const homePreview = document.getElementById('home-active-setup-list');
             if (homePreview) {
+                const arrowColor = getArrowColorStyle(selectedArrow);
+                const arrowPill = arrowColor
+                    ? `<span style="${arrowColor.inlineStyle}" class="px-2 py-0.5 rounded-md border font-extrabold text-[11px]">${escapeHtml(selectedArrow)}</span>`
+                    : `<span>${escapeHtml(selectedArrow)}</span>`;
+                const equipPrefix = [selectedBow, selectedQuiver].filter(Boolean).map(escapeHtml).join(' · ');
                 homePreview.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <span class="text-slate-500 font-semibold">Track & Mount</span>
-                        <span class="text-purple-900 font-extrabold">${escapeHtml(line1)}</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-slate-500 font-semibold shrink-0">Track & Mount</span>
+                        <span class="text-purple-900 font-extrabold text-right">${escapeHtml(line1)}</span>
                     </div>
-                    <div class="flex items-center justify-between pt-1.5 border-t border-purple-100">
-                        <span class="text-slate-500 font-semibold">Bow & Arrows</span>
-                        <span class="text-slate-800 font-bold">${escapeHtml(selectedBow)} · ${escapeHtml(selectedArrow)}</span>
+                    <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-purple-100">
+                        <span class="text-slate-500 font-semibold shrink-0">Equipment</span>
+                        <span class="text-slate-800 font-bold flex items-center gap-1.5 flex-wrap justify-end">${equipPrefix ? `${equipPrefix} · ` : ''}${arrowPill}</span>
                     </div>
                 `;
             }
@@ -1760,11 +1926,8 @@
         window.selectEvent = function(val) { selectedEvent = val; renderSelectors(); };
         window.selectStable = function(val) {
             selectedStable = val;
-            const courses = appState.stableCourses[val] || [];
-            selectedCourse = courses[0] || 'Standing';
             const horses = appState.stables[val] || [];
             selectedHorse = horses[0] || '';
-            syncIhaaWithCourse(selectedCourse);
             renderSelectors();
         };
         window.selectCourse = function(val) {
@@ -1776,6 +1939,7 @@
         window.selectDistance = function(val) { selectedDistance = val; renderSelectors(); };
         window.selectBow = function(val) { selectedBow = val; renderSelectors(); };
         window.selectArrow = function(val) { selectedArrow = val; renderSelectors(); };
+        window.selectQuiver = function(val) { selectedQuiver = val; renderSelectors(); };
         window.selectHitTargetType = function(value) { selectedHitTarget = value; renderSelectors(); };
 
         // --- SCORING MODES & RING COUNTERS ---
@@ -1806,9 +1970,7 @@
             drawer.classList.toggle('hidden', !targetFacesExpanded);
             if (chevron) chevron.style.transform = targetFacesExpanded ? 'rotate(90deg)' : 'rotate(0deg)';
             if (label) {
-                label.innerText = targetFacesExpanded
-                    ? 'Hide Individual Target Faces'
-                    : 'Tap Individual Target Faces (Optional)';
+                label.innerText = 'Individual Target Faces (Optional)';
             }
             updateIhaaLiveBanner();
             updateBreakdownUI();
@@ -2089,6 +2251,7 @@
                 course: selectedCourse,
                 bow: selectedBow,
                 arrow: selectedArrow,
+                quiver: selectedQuiver || null,
                 time: !isNaN(timeVal) ? timeVal : null,
                 targetType,
                 scoreMode: scoringMode,
@@ -2180,6 +2343,7 @@
             if (run.distance) selectedDistance = run.distance;
             selectedBow = run.bow || appState.bows[0];
             selectedArrow = run.arrow || appState.arrows[0];
+            selectedQuiver = run.quiver || appState.quivers[0] || '';
 
             document.getElementById('input-date').value = run.date || getOffsetDate(0);
             document.getElementById('input-time').value = run.time ?? '';
@@ -2320,70 +2484,98 @@
             const allArchers = [...appState.archers, ...appState.runs.map(r => r.archer)];
             const allEvents = [...appState.events, ...appState.runs.map(r => r.event)];
             const allStables = [...Object.keys(appState.stables), ...appState.runs.map(r => r.stable)];
-            const allCourses = [...Object.values(appState.stableCourses).flat(), 'Standing', ...appState.runs.map(r => r.course)];
+            const allCourses = [...(appState.courses || []), ...appState.runs.map(r => r.course)].filter(c => c && c !== 'Standing');
             const allTargets = ['5pt Target', ...appState.hitTargets, ...appState.runs.map(r => r.targetType)];
             const allHorses = [...Object.values(appState.stables).flat(), ...appState.runs.filter(r => r.course !== 'Standing').map(r => r.horse)];
             const allDistances = [...appState.standingDistances, ...appState.runs.filter(r => r.course === 'Standing').map(r => r.distance)];
             const allBows = [...appState.bows, ...appState.runs.map(r => r.bow)];
             const allArrows = [...appState.arrows, ...appState.runs.map(r => r.arrow)];
+            const allQuivers = [...appState.quivers, ...appState.runs.map(r => r.quiver)];
 
-            setOpts('filter-archer', 'All Archers', allArchers);
-            setOpts('filter-event', 'All Sessions / Events', allEvents);
-            setOpts('filter-stable', 'All Stables', allStables);
-            setOpts('filter-course', 'All Tracks / Courses', allCourses);
-            setOpts('filter-target', 'All Target Types', allTargets);
-            setOpts('filter-horse', 'All Horses', allHorses);
-            setOpts('filter-distance', 'All Standing', allDistances);
-            setOpts('filter-bow', 'All Bows', allBows);
-            setOpts('filter-arrow', 'All Arrows', allArrows);
+            setOpts('filter-archer', 'Archers', allArchers);
+            setOpts('filter-event', 'Sessions / Events', allEvents);
+            setOpts('filter-stable', 'Venues', allStables);
+            setOpts('filter-course', 'Tracks', allCourses);
+            setOpts('filter-target', 'Target Types', allTargets);
+            setOpts('filter-horse', 'Horses', allHorses);
+            setOpts('filter-distance', 'Standing', allDistances);
+            setOpts('filter-bow', 'Bows', allBows);
+            setOpts('filter-arrow', 'Arrows', allArrows);
+            setOpts('filter-quiver', 'Quivers', allQuivers);
 
-            setOpts('history-filter-archer', 'All Archers', allArchers);
-            setOpts('history-filter-target', 'All Targets', allTargets);
+            setOpts('history-filter-archer', 'Archers', allArchers);
+            setOpts('history-filter-target', 'Targets', allTargets);
         }
 
         window.resetAnalyticsFilters = function() {
-            ['filter-archer', 'filter-event', 'filter-course', 'filter-target', 'filter-ihaa', 'filter-stable', 'filter-horse', 'filter-distance', 'filter-bow', 'filter-arrow'].forEach(id => {
+            ['filter-archer', 'filter-event', 'filter-course', 'filter-target', 'filter-stable', 'filter-horse', 'filter-distance', 'filter-bow', 'filter-arrow', 'filter-quiver'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = 'ALL';
             });
+            const ihaaCb = document.getElementById('filter-ihaa-only');
+            if (ihaaCb) ihaaCb.checked = false;
             renderAnalytics();
         };
 
-        function matchesIhaaFilter(run, filterVal) {
-            if (!filterVal || filterVal === 'ALL') return true;
-            const isIhaa = Boolean(run.ihaa && run.ihaa.enabled);
-            if (filterVal === 'PRACTICE') return !isIhaa;
-            if (filterVal === 'IHAA_ALL') return isIhaa;
-            if (filterVal.startsWith('IHAA_')) {
-                const disc = filterVal.replace('IHAA_', '');
-                return isIhaa && run.ihaa.discipline === disc;
+        window.setHistoryDateMode = function(mode) {
+            historyDateMode = mode === 'range' ? 'range' : 'single';
+            const singleBtn = document.getElementById('hist-date-mode-single');
+            const rangeBtn = document.getElementById('hist-date-mode-range');
+            const singleWrap = document.getElementById('hist-date-single-wrap');
+            const rangeWrap = document.getElementById('hist-date-range-wrap');
+
+            if (singleBtn && rangeBtn) {
+                singleBtn.className = historyDateMode === 'single'
+                    ? 'px-2 py-0.5 rounded-md bg-purple-600 text-white font-extrabold transition'
+                    : 'px-2 py-0.5 rounded-md text-slate-600 transition';
+                rangeBtn.className = historyDateMode === 'range'
+                    ? 'px-2 py-0.5 rounded-md bg-purple-600 text-white font-extrabold transition'
+                    : 'px-2 py-0.5 rounded-md text-slate-600 transition';
             }
-            return true;
-        }
+            if (singleWrap) singleWrap.classList.toggle('hidden', historyDateMode !== 'single');
+            if (rangeWrap) rangeWrap.classList.toggle('hidden', historyDateMode !== 'range');
+            renderHistory();
+        };
+
+        window.resetHistoryFilters = function() {
+            ['history-filter-archer', 'history-filter-target'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = 'ALL';
+            });
+            ['history-filter-date', 'history-filter-date-from', 'history-filter-date-to'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const ihaaCb = document.getElementById('history-filter-ihaa-only');
+            if (ihaaCb) ihaaCb.checked = false;
+            renderHistory();
+        };
 
         window.renderAnalytics = function() {
             const fArcher = document.getElementById('filter-archer')?.value || 'ALL';
             const fEvent = document.getElementById('filter-event')?.value || 'ALL';
             const fCourse = document.getElementById('filter-course')?.value || 'ALL';
             const fTarget = document.getElementById('filter-target')?.value || 'ALL';
-            const fIhaa = document.getElementById('filter-ihaa')?.value || 'ALL';
+            const fIhaaOnly = Boolean(document.getElementById('filter-ihaa-only')?.checked);
             const fStable = document.getElementById('filter-stable')?.value || 'ALL';
             const fHorse = document.getElementById('filter-horse')?.value || 'ALL';
             const fDistance = document.getElementById('filter-distance')?.value || 'ALL';
             const fBow = document.getElementById('filter-bow')?.value || 'ALL';
             const fArrow = document.getElementById('filter-arrow')?.value || 'ALL';
+            const fQuiver = document.getElementById('filter-quiver')?.value || 'ALL';
 
             const filtered = appState.runs.filter(r => {
                 if (fArcher !== 'ALL' && (r.archer || DEFAULT_ARCHER) !== fArcher) return false;
                 if (fEvent !== 'ALL' && r.event !== fEvent) return false;
                 if (fCourse !== 'ALL' && r.course !== fCourse) return false;
                 if (fTarget !== 'ALL' && r.targetType !== fTarget) return false;
-                if (!matchesIhaaFilter(r, fIhaa)) return false;
+                if (fIhaaOnly && !(r.ihaa && r.ihaa.enabled)) return false;
                 if (fStable !== 'ALL' && r.stable !== fStable) return false;
                 if (fHorse !== 'ALL' && (r.course === 'Standing' || r.horse !== fHorse)) return false;
                 if (fDistance !== 'ALL' && (r.course !== 'Standing' || r.distance !== fDistance)) return false;
                 if (fBow !== 'ALL' && r.bow !== fBow) return false;
                 if (fArrow !== 'ALL' && r.arrow !== fArrow) return false;
+                if (fQuiver !== 'ALL' && (r.quiver || '') !== fQuiver) return false;
                 return true;
             });
 
@@ -2490,11 +2682,17 @@
                     <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1.5">
                         <span class="text-xs font-extrabold text-purple-950 block">${escapeHtml(track)}</span>
                         <div class="flex flex-wrap gap-1.5">
-                            ${ranked.map((item, i) => `
-                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${i === 0 ? 'bg-purple-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}">
-                                    ${i === 0 ? '★ ' : ''}${escapeHtml(item.arrowName)}: ${item.avg.toFixed(1)} (${item.count})
-                                </span>
-                            `).join('')}
+                            ${ranked.map((item, i) => {
+                                const cStyle = getArrowColorStyle(item.arrowName);
+                                const badgeClass = cStyle
+                                    ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg border'
+                                    : `text-[11px] font-bold px-2.5 py-1 rounded-lg ${i === 0 ? 'bg-purple-600 text-white' : 'bg-white text-slate-700 border border-slate-200'}`;
+                                return `
+                                    <span ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="${badgeClass}">
+                                        ${i === 0 ? '★ ' : ''}${escapeHtml(item.arrowName)}: ${item.avg.toFixed(1)} (${item.count})
+                                    </span>
+                                `;
+                            }).join('')}
                         </div>
                     </div>
                 `;
@@ -2540,15 +2738,54 @@
             if (!container) return;
 
             const fArcher = document.getElementById('history-filter-archer')?.value || 'ALL';
-            const fIhaa = document.getElementById('history-filter-ihaa')?.value || 'ALL';
             const fTarget = document.getElementById('history-filter-target')?.value || 'ALL';
+            const fSingleDate = document.getElementById('history-filter-date')?.value || '';
+            const fDateFrom = document.getElementById('history-filter-date-from')?.value || '';
+            const fDateTo = document.getElementById('history-filter-date-to')?.value || '';
+            const fIhaaOnly = Boolean(document.getElementById('history-filter-ihaa-only')?.checked);
 
             const list = appState.runs.filter(r => {
                 if (fArcher !== 'ALL' && (r.archer || DEFAULT_ARCHER) !== fArcher) return false;
-                if (!matchesIhaaFilter(r, fIhaa)) return false;
                 if (fTarget !== 'ALL' && r.targetType !== fTarget) return false;
+                const rDate = r.date || '';
+                if (historyDateMode === 'single') {
+                    if (fSingleDate && rDate !== fSingleDate) return false;
+                } else {
+                    if (fDateFrom && rDate < fDateFrom) return false;
+                    if (fDateTo && rDate > fDateTo) return false;
+                }
+                if (fIhaaOnly && !(r.ihaa && r.ihaa.enabled)) return false;
                 return true;
             });
+
+            // Update History Quick Stats Strip
+            const runsEl = document.getElementById('hist-stat-runs');
+            const avgLabelEl = document.getElementById('hist-stat-avg-label');
+            const avgEl = document.getElementById('hist-stat-avg');
+            const bestLabelEl = document.getElementById('hist-stat-best-label');
+            const bestEl = document.getElementById('hist-stat-best');
+            if (runsEl && avgEl && bestEl) {
+                runsEl.innerText = list.length;
+                if (list.length === 0) {
+                    avgEl.innerText = '0';
+                    bestEl.innerText = '0';
+                } else {
+                    const allHits = list.every(r => r.scoreMode === 'hits');
+                    if (allHits) {
+                        if (avgLabelEl) avgLabelEl.innerText = 'Avg Acc.';
+                        if (bestLabelEl) bestLabelEl.innerText = 'Best Acc.';
+                        const vals = list.map(r => Number(r.accuracy) || 0);
+                        avgEl.innerText = `${Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)}%`;
+                        bestEl.innerText = `${Math.max(...vals)}%`;
+                    } else {
+                        if (avgLabelEl) avgLabelEl.innerText = 'Avg Score';
+                        if (bestLabelEl) bestLabelEl.innerText = 'Best Score';
+                        const vals = list.map(r => Number(r.points) || 0);
+                        avgEl.innerText = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+                        bestEl.innerText = `${Math.max(...vals)}`;
+                    }
+                }
+            }
 
             if (list.length === 0) {
                 container.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-purple-100 text-center text-xs text-slate-400">No training runs match this filter.</div>`;
@@ -2588,7 +2825,13 @@
 
                         <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-600">
                             <span class="bg-purple-50 text-purple-900 px-2 py-0.5 rounded-lg">${escapeHtml(r.bow)}</span>
-                            <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg">${escapeHtml(r.arrow)}</span>
+                            ${(() => {
+                                const arrowColor = getArrowColorStyle(r.arrow);
+                                return arrowColor
+                                    ? `<span style="${arrowColor.inlineStyle}" class="px-2 py-0.5 rounded-lg border font-extrabold">${escapeHtml(r.arrow)}</span>`
+                                    : `<span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg">${escapeHtml(r.arrow)}</span>`;
+                            })()}
+                            ${r.quiver ? `<span class="bg-violet-50 text-violet-900 border border-violet-200/70 px-2 py-0.5 rounded-lg"><i class="fa-solid fa-bag-shopping text-[9px] mr-1 opacity-75"></i>${escapeHtml(r.quiver)}</span>` : ''}
                             <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg">${escapeHtml(r.targetType)}</span>
                         </div>
 
@@ -2605,7 +2848,7 @@
             }).join('');
         };
 
-        // --- MANAGE GEAR, STABLES & EVENTS ---
+        // --- MANAGE GEAR, VENUES & EVENTS ---
         window.toggleManageSection = function(sectionKey) {
             const body = document.getElementById(`manage-body-${sectionKey}`);
             const chev = document.getElementById(`manage-chevron-${sectionKey}`);
@@ -2626,138 +2869,247 @@
 
         window.setGearCategory = function(cat) {
             activeManageCat = cat;
-            ['horses', 'standing', 'events', 'tracks', 'bows', 'arrows', 'targets', 'stables'].forEach(c => {
+            ['archersEquipment', 'venuesEvents', 'tracksTargets', 'horsesStanding'].forEach(c => {
                 const btn = document.getElementById(`gear-tab-${c}`);
                 if (!btn) return;
                 btn.className = c === cat
-                    ? 'gear-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-purple-500/85 text-white shadow-2xs'
-                    : 'gear-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600';
+                    ? 'gear-cat-btn px-3 py-2 rounded-xl text-xs font-bold bg-purple-500/85 text-white shadow-2xs'
+                    : 'gear-cat-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600';
             });
             renderManagePanel();
         };
 
-        function renderManagePanel() {
-            const panel = document.getElementById('gear-category-panel');
-            if (!panel) return;
+        window.toggleManageStableHorses = function(stableName) {
+            expandedManageStables[stableName] = !expandedManageStables[stableName];
+            renderManagePanel();
+        };
 
-            if (activeManageCat === 'horses') {
-                panel.innerHTML = Object.entries(appState.stables).map(([st, horses]) => `
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold text-purple-950">${escapeHtml(st)} Horses</span>
-                            <button type="button" onclick="selectedStable='${escapeHtml(st)}'; quickAddPrompt('horse')" class="text-xs font-bold text-purple-700">+ Add Horse</button>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${horses.map(h => `
-                                <button type="button" onclick="selectedStable='${escapeHtml(st)}'; openEditItemModal('horse', '${escapeHtml(h)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
-                                    <span>${escapeHtml(h)}</span>
-                                    <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-                `).join('');
-                return;
-            }
+        window.toggleManageSubCard = function(key) {
+            expandedManageSubCards[key] = !expandedManageSubCards[key];
+            renderManagePanel();
+        };
 
-            if (activeManageCat === 'tracks') {
-                panel.innerHTML = Object.entries(appState.stableCourses).map(([st, courses]) => `
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold text-purple-950">${escapeHtml(st)} Tracks</span>
-                            <button type="button" onclick="selectedStable='${escapeHtml(st)}'; quickAddPrompt('course')" class="text-xs font-bold text-purple-700">+ Add Track</button>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${courses.map(c => `
-                                <button type="button" onclick="selectedStable='${escapeHtml(st)}'; openEditItemModal('course', '${escapeHtml(c)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
-                                    <span>${escapeHtml(c)}</span>
-                                    <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
-                                </button>
-                            `).join('')}
-                        </div>
+        function buildCollapsibleManageCard(key, title, countLabel, addLabel, addOnclick, bodyHtml) {
+            const isOpen = Boolean(expandedManageSubCards[key]);
+            return `
+                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl overflow-hidden">
+                    <div class="p-3 flex items-center justify-between gap-2">
+                        <button type="button" onclick="toggleManageSubCard('${escapeHtml(key)}')" class="flex items-center gap-2 text-left min-w-0 flex-1">
+                            <i class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform ${isOpen ? 'rotate-90' : ''}"></i>
+                            <span class="text-xs font-extrabold text-purple-950 truncate">${escapeHtml(title)}</span>
+                            <span class="text-[11px] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full shrink-0">${escapeHtml(countLabel)}</span>
+                        </button>
+                        <button type="button" onclick="expandedManageSubCards['${escapeHtml(key)}']=true; ${addOnclick}" class="text-xs font-bold text-purple-700 shrink-0">${escapeHtml(addLabel)}</button>
                     </div>
-                `).join('');
-                return;
-            }
-
-            if (activeManageCat === 'stables') {
-                panel.innerHTML = `
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold text-purple-950">Stables</span>
-                            <button type="button" onclick="quickAddPrompt('stable')" class="text-xs font-bold text-purple-700">+ Add Stable</button>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${Object.keys(appState.stables).map(st => `
-                                <button type="button" onclick="openEditItemModal('stable', '${escapeHtml(st)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <span>${escapeHtml(st)}</span>
-                                    <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold text-purple-950">Archers</span>
-                            <button type="button" onclick="quickAddPrompt('archer')" class="text-xs font-bold text-purple-700">+ Add Archer</button>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${appState.archers.map(a => `
-                                <button type="button" onclick="openEditItemModal('archer', '${escapeHtml(a)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <span>${escapeHtml(a)}</span>
-                                    <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
-                                </button>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
-                return;
-            }
-
-            const simpleMap = {
-                standing: { title: 'Standing Distances', type: 'distance', items: appState.standingDistances },
-                events: { title: 'Events & Sessions', type: 'event', items: appState.events },
-                bows: { title: 'Bows', type: 'bow', items: appState.bows },
-                arrows: { title: 'Arrows & Fletching', type: 'arrow', items: appState.arrows },
-                targets: { title: 'Other Targets', type: 'hitTarget', items: appState.hitTargets }
-            };
-            const cfg = simpleMap[activeManageCat];
-            if (!cfg) return;
-
-            panel.innerHTML = `
-                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-purple-950">${cfg.title}</span>
-                        <button type="button" onclick="quickAddPrompt('${cfg.type}')" class="text-xs font-bold text-purple-700">+ Add New</button>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                        ${cfg.items.map(item => `
-                            <button type="button" onclick="openEditItemModal('${cfg.type}', '${escapeHtml(item)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
-                                <span>${escapeHtml(item)}</span>
-                                <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
-                            </button>
-                        `).join('')}
+                    <div class="${isOpen ? '' : 'hidden'} px-3 pb-3 pt-2 border-t border-slate-200/70 space-y-2">
+                        ${bodyHtml}
                     </div>
                 </div>
             `;
         }
 
+        function renderManagePanel() {
+            const panel = document.getElementById('gear-category-panel');
+            if (!panel) return;
+
+            if (activeManageCat === 'archersEquipment') {
+                const archersBody = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${appState.archers.map(a => `
+                            <button type="button" onclick="openEditItemModal('archer', '${escapeHtml(a)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                                <span>${escapeHtml(a)}</span>
+                                <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                const bowsBody = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${appState.bows.map(b => `
+                            <button type="button" onclick="openEditItemModal('bow', '${escapeHtml(b)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                                <span>${escapeHtml(b)}</span>
+                                <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                const quiversBody = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${appState.quivers.map(q => `
+                            <button type="button" onclick="openEditItemModal('quiver', '${escapeHtml(q)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                                <span>${escapeHtml(q)}</span>
+                                <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                const arrowsBody = `
+                    <p class="text-[11px] text-slate-500">Tip: Include color names (e.g. <em>3x3 orange</em> or <em>4x3 purple/white</em>) to color-code your arrow boxes!</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${appState.arrows.map(a => {
+                            const cStyle = getArrowColorStyle(a);
+                            return `
+                                <button type="button" onclick="openEditItemModal('arrow', '${escapeHtml(a)}')" ${cStyle ? `style="${cStyle.inlineStyle}"` : ''} class="px-3 py-1.5 rounded-xl ${cStyle ? 'border font-extrabold' : 'bg-white border border-slate-200 text-slate-700 font-bold'} text-xs hover:border-purple-300 flex items-center gap-1.5">
+                                    <span>${escapeHtml(a)}</span>
+                                    <i class="fa-solid fa-pen text-[9px] opacity-70"></i>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+
+                panel.innerHTML = [
+                    buildCollapsibleManageCard('archers', 'Archers', `${appState.archers.length}`, '+ Add', "quickAddPrompt('archer')", archersBody),
+                    buildCollapsibleManageCard('bows', 'Bows', `${appState.bows.length}`, '+ Add', "quickAddPrompt('bow')", bowsBody),
+                    buildCollapsibleManageCard('quivers', 'Quivers', `${appState.quivers.length}`, '+ Add', "quickAddPrompt('quiver')", quiversBody),
+                    buildCollapsibleManageCard('arrows', 'Arrows & Fletching', `${appState.arrows.length}`, '+ Add', "quickAddPrompt('arrow')", arrowsBody)
+                ].join('');
+                return;
+            }
+
+            if (activeManageCat === 'venuesEvents') {
+                const venuesList = Object.keys(appState.stables);
+                const venuesBody = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${venuesList.map(st => `
+                            <button type="button" onclick="openEditItemModal('stable', '${escapeHtml(st)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                                <span>${escapeHtml(st)}</span>
+                                <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                const eventsBody = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${appState.events.map(ev => `
+                            <button type="button" onclick="openEditItemModal('event', '${escapeHtml(ev)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                                <span>${escapeHtml(ev)}</span>
+                                <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+
+                panel.innerHTML = [
+                    buildCollapsibleManageCard('venues', 'Venues', `${venuesList.length}`, '+ Add', "quickAddPrompt('stable')", venuesBody),
+                    buildCollapsibleManageCard('events', 'Events & Sessions', `${appState.events.length}`, '+ Add', "quickAddPrompt('event')", eventsBody)
+                ].join('');
+                return;
+            }
+
+            if (activeManageCat === 'tracksTargets') {
+                const tracksList = appState.courses || [];
+                const tracksBody = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${tracksList.map(c => `
+                            <button type="button" onclick="openEditItemModal('course', '${escapeHtml(c)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                                <span>${escapeHtml(c)}</span>
+                                <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                const targetsBody = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${appState.hitTargets.map(t => `
+                            <button type="button" onclick="openEditItemModal('hitTarget', '${escapeHtml(t)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                                <span>${escapeHtml(t)}</span>
+                                <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+
+                panel.innerHTML = [
+                    buildCollapsibleManageCard('tracks', 'Tracks', `${tracksList.length}`, '+ Add', "quickAddPrompt('course')", tracksBody),
+                    buildCollapsibleManageCard('otherTargets', 'Other Targets', `${appState.hitTargets.length}`, '+ Add', "quickAddPrompt('hitTarget')", targetsBody)
+                ].join('');
+                return;
+            }
+
+            if (activeManageCat === 'horsesStanding') {
+                const venuesWithHorses = Object.entries(appState.stables).filter(([, horses]) => Array.isArray(horses) && horses.length > 0);
+                const horsesGroupsHtml = venuesWithHorses.length === 0
+                    ? `<div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-xs text-slate-400">No horses added to any venue yet.</div>`
+                    : venuesWithHorses.map(([st, horses]) => {
+                        const isOpen = Boolean(expandedManageStables[st]);
+                        return `
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl overflow-hidden">
+                                <div class="p-3 flex items-center justify-between gap-2">
+                                    <button type="button" onclick="toggleManageStableHorses('${escapeHtml(st)}')" class="flex items-center gap-2 text-left min-w-0 flex-1">
+                                        <i class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform ${isOpen ? 'rotate-90' : ''}"></i>
+                                        <span class="text-xs font-extrabold text-purple-950 truncate">${escapeHtml(st)}</span>
+                                        <span class="text-[11px] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full shrink-0">${horses.length} horse${horses.length === 1 ? '' : 's'}</span>
+                                    </button>
+                                    <button type="button" onclick="selectedStable='${escapeHtml(st)}'; expandedManageStables['${escapeHtml(st)}']=true; quickAddPrompt('horse')" class="text-xs font-bold text-purple-700 shrink-0">+ Add</button>
+                                </div>
+                                <div class="${isOpen ? '' : 'hidden'} px-3 pb-3 pt-2 border-t border-slate-200/70 flex flex-wrap gap-1.5">
+                                    ${horses.map(h => `
+                                        <button type="button" onclick="selectedStable='${escapeHtml(st)}'; openEditItemModal('horse', '${escapeHtml(h)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                                            <span>${escapeHtml(h)}</span>
+                                            <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                const standingBody = `
+                    <div class="flex flex-wrap gap-1.5">
+                        ${appState.standingDistances.map(d => `
+                            <button type="button" onclick="openEditItemModal('distance', '${escapeHtml(d)}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-purple-300 flex items-center gap-1.5">
+                                <span>${escapeHtml(d)}</span>
+                                <i class="fa-solid fa-pen text-[9px] text-slate-400"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+
+                panel.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between px-0.5">
+                            <span class="text-xs font-extrabold text-purple-950">Horses by Venue</span>
+                            <button type="button" onclick="quickAddPrompt('horseWithVenue')" class="text-xs font-bold text-purple-700">+ Add Horse to Venue</button>
+                        </div>
+                        ${horsesGroupsHtml}
+                    </div>
+                    ${buildCollapsibleManageCard('standingDistances', 'Standing Distances', `${appState.standingDistances.length}`, '+ Add', "quickAddPrompt('distance')", standingBody)}
+                `;
+            }
+        }
+
         // --- QUICK ADD & EDIT MODALS ---
         window.quickAddPrompt = function(type) {
-            pendingQuickAddType = type;
+            const isVenueHorsePicker = type === 'horseWithVenue';
+            pendingQuickAddType = isVenueHorsePicker ? 'horse' : type;
             pendingEditOldValue = null;
             const titles = {
                 archer: 'Add Event Archer',
                 event: 'Add Session / Event',
-                stable: 'Add Stable',
-                course: `Add Track (${selectedStable})`,
+                stable: 'Add Venue',
+                course: 'Add Track / Course',
                 horse: `Add Horse (${selectedStable})`,
+                horseWithVenue: 'Add Horse to Venue',
                 distance: 'Add Standing Distance',
                 bow: 'Add Bow',
                 arrow: 'Add Arrows / Fletching',
+                quiver: 'Add Quiver',
                 hitTarget: 'Add Target Type'
             };
             document.getElementById('quick-add-title').innerText = titles[type] || 'Add New Item';
+            const venueWrap = document.getElementById('quick-add-venue-picker-wrap');
+            const venueSel = document.getElementById('quick-add-venue-select');
+            if (venueWrap && venueSel) {
+                if (isVenueHorsePicker) {
+                    venueSel.innerHTML = Object.keys(appState.stables).map(st =>
+                        `<option value="${escapeHtml(st)}" ${st === selectedStable ? 'selected' : ''}>${escapeHtml(st)}</option>`
+                    ).join('');
+                    venueWrap.classList.remove('hidden');
+                } else {
+                    venueWrap.classList.add('hidden');
+                }
+            }
             document.getElementById('quick-add-input').value = '';
             document.getElementById('quick-add-input').placeholder = type === 'distance' ? 'e.g. 35m' : 'Enter name...';
             document.getElementById('quick-add-confirm-btn').innerText = 'Add';
@@ -2770,6 +3122,7 @@
         window.openEditItemModal = function(type, oldVal) {
             pendingQuickAddType = type;
             pendingEditOldValue = oldVal;
+            document.getElementById('quick-add-venue-picker-wrap')?.classList.add('hidden');
             document.getElementById('quick-add-title').innerText = `Edit "${oldVal}"`;
             document.getElementById('quick-add-input').value = oldVal;
             document.getElementById('quick-add-input').placeholder = type === 'archer' ? 'e.g. Me (Alex)' : 'Enter name...';
@@ -2783,6 +3136,7 @@
 
         window.closeQuickAdd = function() {
             document.getElementById('quick-add-modal')?.classList.add('hidden');
+            document.getElementById('quick-add-venue-picker-wrap')?.classList.add('hidden');
             pendingQuickAddType = null;
             pendingEditOldValue = null;
         };
@@ -2812,25 +3166,23 @@
             } else if (type === 'stable') {
                 if (oldVal && appState.stables[oldVal]) {
                     appState.stables[val] = appState.stables[oldVal];
-                    appState.stableCourses[val] = appState.stableCourses[oldVal] || ['Main Track'];
                     if (oldVal !== val) {
                         delete appState.stables[oldVal];
-                        delete appState.stableCourses[oldVal];
                     }
                     if (selectedStable === oldVal) selectedStable = val;
                 } else if (!appState.stables[val]) {
-                    appState.stables[val] = [`${val} Horse 1`];
-                    appState.stableCourses[val] = ['Main Track'];
+                    appState.stables[val] = [];
                     selectedStable = val;
                 }
             } else if (type === 'course') {
-                if (!appState.stableCourses[selectedStable]) appState.stableCourses[selectedStable] = [];
-                upsertList(appState.stableCourses[selectedStable]);
+                if (!Array.isArray(appState.courses)) appState.courses = [...DEFAULT_COURSES];
+                upsertList(appState.courses);
                 if (!oldVal || selectedCourse === oldVal) selectedCourse = val;
                 syncIhaaWithCourse(selectedCourse);
             } else if (type === 'horse') {
                 if (!appState.stables[selectedStable]) appState.stables[selectedStable] = [];
                 upsertList(appState.stables[selectedStable]);
+                expandedManageStables[selectedStable] = true;
                 if (!oldVal || selectedHorse === oldVal) selectedHorse = val;
             } else if (type === 'distance') {
                 upsertList(appState.standingDistances);
@@ -2841,6 +3193,9 @@
             } else if (type === 'arrow') {
                 upsertList(appState.arrows);
                 if (!oldVal || selectedArrow === oldVal) selectedArrow = val;
+            } else if (type === 'quiver') {
+                upsertList(appState.quivers);
+                if (!oldVal || selectedQuiver === oldVal) selectedQuiver = val;
             } else if (type === 'hitTarget') {
                 upsertList(appState.hitTargets);
                 if (!oldVal || selectedHitTarget === oldVal) selectedHitTarget = val;
@@ -2871,15 +3226,16 @@
                 removeFrom(appState.events);
                 if (selectedEvent === oldVal) selectedEvent = appState.events[0];
             } else if (type === 'stable') {
-                if (Object.keys(appState.stables).length <= 1) { showToast('Keep at least 1 stable', true); return; }
+                if (Object.keys(appState.stables).length <= 1) { showToast('Keep at least 1 venue', true); return; }
                 delete appState.stables[oldVal];
-                delete appState.stableCourses[oldVal];
                 if (selectedStable === oldVal) selectedStable = Object.keys(appState.stables)[0];
             } else if (type === 'course') {
-                removeFrom(appState.stableCourses[selectedStable] || []);
-                if (selectedCourse === oldVal) selectedCourse = (appState.stableCourses[selectedStable] || ['Standing'])[0];
+                removeFrom(appState.courses || []);
+                if (selectedCourse === oldVal) selectedCourse = (appState.courses || ['Standing'])[0];
             } else if (type === 'horse') {
-                removeFrom(appState.stables[selectedStable] || []);
+                const arr = appState.stables[selectedStable] || [];
+                const idx = arr.indexOf(oldVal);
+                if (idx !== -1) arr.splice(idx, 1);
                 if (selectedHorse === oldVal) selectedHorse = (appState.stables[selectedStable] || [''])[0];
             } else if (type === 'distance') {
                 removeFrom(appState.standingDistances);
@@ -2890,6 +3246,9 @@
             } else if (type === 'arrow') {
                 removeFrom(appState.arrows);
                 if (selectedArrow === oldVal) selectedArrow = appState.arrows[0];
+            } else if (type === 'quiver') {
+                removeFrom(appState.quivers);
+                if (selectedQuiver === oldVal) selectedQuiver = appState.quivers[0] || '';
             } else if (type === 'hitTarget') {
                 removeFrom(appState.hitTargets);
                 if (selectedHitTarget === oldVal) selectedHitTarget = appState.hitTargets[0];
@@ -2956,7 +3315,7 @@
         };
 
         window.exportToCSV = function() {
-            const headers = ['Date', 'Archer', 'Event', 'Stable', 'Course', 'Mount/Distance', 'Bow', 'Arrows', 'Target Type', 'IHAA Discipline', 'IHAA Run #', 'IHAA Valid', 'Raw Target Pts', 'Final Score', 'Total Arrows', 'Accuracy %', 'Time (s)', 'Notes'];
+            const headers = ['Date', 'Archer', 'Event', 'Venue', 'Course', 'Mount/Distance', 'Bow', 'Arrows', 'Quiver', 'Target Type', 'IHAA Discipline', 'IHAA Run #', 'IHAA Valid', 'Raw Target Pts', 'Final Score', 'Total Arrows', 'Accuracy %', 'Time (s)', 'Notes'];
             const rows = appState.runs.map(r => [
                 r.date || '',
                 r.archer || DEFAULT_ARCHER,
@@ -2966,6 +3325,7 @@
                 r.course === 'Standing' ? `Standing (${r.distance || ''})` : (r.horse || ''),
                 r.bow || '',
                 r.arrow || '',
+                r.quiver || '',
                 r.targetType || '',
                 r.ihaa?.enabled ? r.ihaa.discipline : 'Practice',
                 r.ihaa?.runNumber || '',
@@ -2997,7 +3357,7 @@
                         archer: selectedArcher || DEFAULT_ARCHER,
                         event: "Normal Training",
                         date: getOffsetDate(-5),
-                        stable: "Stable 1",
+                        stable: "Venue 1",
                         horse: "Horse 1",
                         distance: null,
                         course: "Tower 90",
@@ -3019,7 +3379,7 @@
                         archer: selectedArcher || DEFAULT_ARCHER,
                         event: "Normal Training",
                         date: getOffsetDate(-2),
-                        stable: "Stable 1",
+                        stable: "Venue 1",
                         horse: "Horse 2",
                         distance: null,
                         course: "Circle Track",
