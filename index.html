@@ -1181,6 +1181,8 @@
         let progCat = 'ALL';
         let histCat = 'ALL';
         let manageCat = 'gear';
+        let manageOpenSections = {};
+        let manageEditModes = {};
         let progressChartInstance = null;
         let quickModalContext = null;
         let editingRunId = null;
@@ -2981,34 +2983,172 @@
             renderManageLists();
         };
 
+        window.toggleManageGroup = function(secKey) {
+            manageOpenSections[secKey] = !manageOpenSections[secKey];
+            if (!manageOpenSections[secKey]) {
+                manageEditModes[secKey] = false;
+            }
+            renderManageLists();
+        };
+
+        window.toggleManageGroupEdit = function(secKey) {
+            manageEditModes[secKey] = !manageEditModes[secKey];
+            renderManageLists();
+        };
+
+        function addOrUpdateItemInState(key, val, specificVenue = null) {
+            const venue = specificVenue || document.getElementById('log-venue')?.value || state.venues[0] || 'Home Arena';
+
+            if (key === 'tracks') {
+                if (!state.tracksByVenue[venue]) state.tracksByVenue[venue] = [];
+                if (!state.tracksByVenue[venue].includes(val)) state.tracksByVenue[venue].push(val);
+            } else if (key === 'horses') {
+                if (!state.horsesByVenue[venue]) state.horsesByVenue[venue] = [];
+                if (!state.horsesByVenue[venue].includes(val)) state.horsesByVenue[venue].push(val);
+            } else if (key === 'venues') {
+                if (!state.venues.includes(val)) {
+                    state.venues.push(val);
+                    state.tracksByVenue[val] = [];
+                    state.horsesByVenue[val] = [];
+                }
+            } else if (Array.isArray(state[key])) {
+                if (!state[key].includes(val)) {
+                    if (key === 'archers' && state.archers.length === 1 && state.archers[0] === 'Archer') {
+                        state.archers = [val];
+                        state.activeArcher = val;
+                    } else {
+                        state[key].push(val);
+                    }
+                }
+            }
+        }
+
+        window.addInlineManageItem = function(key, inputId, specificVenue = null) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return;
+
+            addOrUpdateItemInState(key, val, specificVenue || null);
+            input.value = '';
+            saveState();
+            renderHeaderArcher();
+            populateAllFormDropdowns();
+            updateSessionSummary();
+            renderManageLists();
+            showToast(`Added "${val}"`);
+        };
+
+        window.openRenameManageItem = function(key, oldVal, specificVenue = null) {
+            quickModalContext = { mode: 'rename', key, oldVal, specificVenue: specificVenue || null };
+            document.getElementById('quick-modal-title').textContent = `Rename "${oldVal}"`;
+            document.getElementById('quick-modal-input').value = oldVal;
+            document.getElementById('quick-modal-confirm-btn').textContent = 'Save';
+            document.getElementById('quick-modal').classList.remove('hidden');
+            setTimeout(() => {
+                const inp = document.getElementById('quick-modal-input');
+                inp.focus();
+                inp.select();
+            }, 40);
+        };
+
+        function renameManageItemInState(key, oldVal, newVal, specificVenue = null) {
+            if (!newVal || oldVal === newVal) return;
+
+            if (key === 'tracks' && specificVenue) {
+                const list = state.tracksByVenue[specificVenue] || [];
+                const idx = list.indexOf(oldVal);
+                if (idx !== -1) list[idx] = newVal;
+                state.runs.forEach(r => {
+                    if (r.discipline === 'horseback' && r.venue === specificVenue && r.track === oldVal) r.track = newVal;
+                });
+            } else if (key === 'horses' && specificVenue) {
+                const list = state.horsesByVenue[specificVenue] || [];
+                const idx = list.indexOf(oldVal);
+                if (idx !== -1) list[idx] = newVal;
+                state.runs.forEach(r => {
+                    if (r.discipline === 'horseback' && r.venue === specificVenue && r.horse === oldVal) r.horse = newVal;
+                });
+            } else if (key === 'venues') {
+                const idx = state.venues.indexOf(oldVal);
+                if (idx !== -1) state.venues[idx] = newVal;
+                if (state.tracksByVenue[oldVal] !== undefined) {
+                    state.tracksByVenue[newVal] = state.tracksByVenue[oldVal];
+                    delete state.tracksByVenue[oldVal];
+                }
+                if (state.horsesByVenue[oldVal] !== undefined) {
+                    state.horsesByVenue[newVal] = state.horsesByVenue[oldVal];
+                    delete state.horsesByVenue[oldVal];
+                }
+                state.runs.forEach(r => {
+                    if (r.venue === oldVal) r.venue = newVal;
+                });
+            } else if (Array.isArray(state[key])) {
+                const idx = state[key].indexOf(oldVal);
+                if (idx !== -1) state[key][idx] = newVal;
+
+                if (key === 'archers') {
+                    if (state.activeArcher === oldVal) state.activeArcher = newVal;
+                    state.runs.forEach(r => { if (r.archer === oldVal) r.archer = newVal; });
+                } else if (key === 'drawStyles') {
+                    state.runs.forEach(r => { if (r.drawStyle === oldVal) r.drawStyle = newVal; });
+                } else if (key === 'bows') {
+                    state.runs.forEach(r => { if (r.bow === oldVal) r.bow = newVal; });
+                } else if (key === 'quivers') {
+                    state.runs.forEach(r => { if (r.quiver === oldVal) r.quiver = newVal; });
+                } else if (key === 'arrows') {
+                    state.runs.forEach(r => { if (r.arrows === oldVal) r.arrows = newVal; });
+                } else if (key === 'events') {
+                    state.runs.forEach(r => { if (r.event === oldVal) r.event = newVal; });
+                } else if (key === 'ihaaTracks') {
+                    state.runs.forEach(r => { if (r.discipline === 'horseback' && r.track === oldVal) r.track = newVal; });
+                } else if (key === 'targets' || key === 'otherTargets') {
+                    state.runs.forEach(r => { if (r.targetType === oldVal) r.targetType = newVal; });
+                } else if (key === 'distances') {
+                    state.runs.forEach(r => { if (r.discipline === 'ground' && r.distance === oldVal) r.distance = newVal; });
+                }
+            }
+        }
+
         function renderManageLists() {
             const container = document.getElementById('manage-lists-container');
             if (!container) return;
 
-            const buildCollapsibleGroup = (title, items, key, isGear = false) => {
-                const panelId = `manage-col-${key}`;
-                const chevId = `manage-col-chev-${key}`;
-                const addCall = isGear
-                    ? `quickAddGear('${key}', null, 'Add ${escapeHtml(title)}')`
-                    : `quickAddOption('${key}', null, 'Add ${escapeHtml(title)}')`;
+            const buildCollapsibleGroup = (title, items, key) => {
+                const secKey = `sec_${key}`;
+                const isOpen = !!manageOpenSections[secKey];
+                const isEditing = !!manageEditModes[secKey];
+                const inputId = `manage-add-input-${key}`;
+
                 return `
                     <div class="bg-purple-50/40 border border-purple-100 rounded-2xl overflow-hidden">
                         <div class="px-3 py-2.5 flex items-center justify-between gap-2">
-                            <button type="button" onclick="toggleDrawer('${panelId}', '${chevId}')" class="flex items-center gap-2 text-left min-w-0 flex-1">
-                                <i id="${chevId}" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform shrink-0"></i>
+                            <button type="button" onclick="toggleManageGroup('${secKey}')" class="flex items-center gap-2 text-left min-w-0 flex-1">
+                                <i class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform shrink-0 ${isOpen ? 'rotate-90' : ''}"></i>
                                 <span class="text-xs font-extrabold text-purple-950 truncate">${escapeHtml(title)}</span>
                                 <span class="text-[10px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full shrink-0">${items.length}</span>
                             </button>
-                            <button type="button" onclick="${addCall}" class="text-[11px] font-extrabold text-purple-700 hover:underline shrink-0">+ Add</button>
                         </div>
-                        <div id="${panelId}" class="hidden px-3 pb-3 pt-1 border-t border-purple-100/70">
+                        <div class="${isOpen ? '' : 'hidden'} px-3 pb-3 pt-2 border-t border-purple-100/70 space-y-2.5">
+                            <div class="flex items-center gap-1.5">
+                                <input type="text" id="${inputId}" onkeydown="if(event.key==='Enter'){event.preventDefault();addInlineManageItem('${key}', '${inputId}');}" placeholder="Add ${escapeHtml(title.toLowerCase())}..." class="flex-1 min-w-0 bg-white border border-purple-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                                <button type="button" onclick="addInlineManageItem('${key}', '${inputId}')" aria-label="Add item" class="w-8 h-8 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs transition">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                                ${items.length > 0 ? `
+                                    <button type="button" onclick="toggleManageGroupEdit('${secKey}')" class="px-2.5 h-8 rounded-xl border text-[11px] font-extrabold shrink-0 transition ${isEditing ? 'bg-purple-700 border-purple-700 text-white' : 'bg-white border-purple-200 text-purple-700 hover:bg-purple-50'}">
+                                        ${isEditing ? 'Done' : 'Edit'}
+                                    </button>
+                                ` : ''}
+                            </div>
                             ${items.length === 0
-                                ? `<p class="text-[11px] text-slate-400 py-1">None added yet. Tap <strong>+ Add</strong> above.</p>`
-                                : `<div class="flex flex-wrap gap-1.5 pt-1">
+                                ? `<p class="text-[11px] text-slate-400 py-0.5">None added yet. Type above and tap <strong>+</strong>.</p>`
+                                : `<div class="flex flex-wrap gap-1.5">
                                     ${items.map(item => `
-                                        <span class="inline-flex items-center gap-1.5 bg-white border border-purple-200 rounded-xl px-2.5 py-1 text-xs font-bold text-slate-800">
+                                        <span class="inline-flex items-center gap-1.5 bg-white border ${isEditing ? 'border-purple-400' : 'border-purple-200'} rounded-xl px-2.5 py-1 text-xs font-bold text-slate-800">
                                             <span>${escapeHtml(item)}</span>
-                                            ${(key !== 'archers' && key !== 'venues' || items.length > 1) ? `<button type="button" onclick="removeManageItem('${key}', '${escapeHtml(item)}')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark text-[10px]"></i></button>` : ''}
+                                            ${isEditing ? `<button type="button" onclick="openRenameManageItem('${key}', '${escapeHtml(item)}')" class="text-purple-600 hover:text-purple-900" title="Edit spelling"><i class="fa-solid fa-pen text-[10px]"></i></button>` : ''}
+                                            ${((key !== 'archers' && key !== 'venues') || items.length > 1) ? `<button type="button" onclick="removeManageItem('${key}', '${escapeHtml(item)}')" class="text-slate-400 hover:text-rose-500" title="Remove"><i class="fa-solid fa-xmark text-[10px]"></i></button>` : ''}
                                         </span>
                                     `).join('')}
                                 </div>`
@@ -3021,26 +3161,40 @@
             const buildVenueCollapsibleGroup = (typeLabel, key, mapObj) => {
                 return state.venues.map((v, idx) => {
                     const items = mapObj[v] || [];
-                    const panelId = `manage-venue-${key}-${idx}`;
-                    const chevId = `manage-venue-chev-${key}-${idx}`;
+                    const secKey = `sec_venue_${key}_${idx}`;
+                    const isOpen = !!manageOpenSections[secKey];
+                    const isEditing = !!manageEditModes[secKey];
+                    const inputId = `manage-venue-input-${key}-${idx}`;
+
                     return `
                         <div class="bg-purple-50/40 border border-purple-100 rounded-2xl overflow-hidden">
                             <div class="px-3 py-2.5 flex items-center justify-between gap-2">
-                                <button type="button" onclick="toggleDrawer('${panelId}', '${chevId}')" class="flex items-center gap-2 text-left min-w-0 flex-1">
-                                    <i id="${chevId}" class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform shrink-0"></i>
+                                <button type="button" onclick="toggleManageGroup('${secKey}')" class="flex items-center gap-2 text-left min-w-0 flex-1">
+                                    <i class="fa-solid fa-chevron-right text-[10px] text-purple-600 transition-transform shrink-0 ${isOpen ? 'rotate-90' : ''}"></i>
                                     <span class="text-xs font-extrabold text-purple-950 truncate">${escapeHtml(typeLabel)} · ${escapeHtml(v)}</span>
                                     <span class="text-[10px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full shrink-0">${items.length}</span>
                                 </button>
-                                <button type="button" onclick="quickAddOption('${key}', null, 'Add ${escapeHtml(typeLabel)} (${escapeHtml(v)})', '${escapeHtml(v)}')" class="text-[11px] font-extrabold text-purple-700 hover:underline shrink-0">+ Add</button>
                             </div>
-                            <div id="${panelId}" class="hidden px-3 pb-3 pt-1 border-t border-purple-100/70">
+                            <div class="${isOpen ? '' : 'hidden'} px-3 pb-3 pt-2 border-t border-purple-100/70 space-y-2.5">
+                                <div class="flex items-center gap-1.5">
+                                    <input type="text" id="${inputId}" onkeydown="if(event.key==='Enter'){event.preventDefault();addInlineManageItem('${key}', '${inputId}', '${escapeHtml(v)}');}" placeholder="Add ${escapeHtml(typeLabel.toLowerCase())}..." class="flex-1 min-w-0 bg-white border border-purple-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                                    <button type="button" onclick="addInlineManageItem('${key}', '${inputId}', '${escapeHtml(v)}')" aria-label="Add item" class="w-8 h-8 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs transition">
+                                        <i class="fa-solid fa-plus"></i>
+                                    </button>
+                                    ${items.length > 0 ? `
+                                        <button type="button" onclick="toggleManageGroupEdit('${secKey}')" class="px-2.5 h-8 rounded-xl border text-[11px] font-extrabold shrink-0 transition ${isEditing ? 'bg-purple-700 border-purple-700 text-white' : 'bg-white border-purple-200 text-purple-700 hover:bg-purple-50'}">
+                                            ${isEditing ? 'Done' : 'Edit'}
+                                        </button>
+                                    ` : ''}
+                                </div>
                                 ${items.length === 0
-                                    ? `<p class="text-[11px] text-slate-400 py-1">No ${escapeHtml(typeLabel.toLowerCase())} added yet for ${escapeHtml(v)}.</p>`
-                                    : `<div class="flex flex-wrap gap-1.5 pt-1">
+                                    ? `<p class="text-[11px] text-slate-400 py-0.5">No ${escapeHtml(typeLabel.toLowerCase())} added yet for ${escapeHtml(v)}.</p>`
+                                    : `<div class="flex flex-wrap gap-1.5">
                                         ${items.map(item => `
-                                            <span class="inline-flex items-center gap-1.5 bg-white border border-purple-200 rounded-xl px-2.5 py-1 text-xs font-bold text-slate-800">
+                                            <span class="inline-flex items-center gap-1.5 bg-white border ${isEditing ? 'border-purple-400' : 'border-purple-200'} rounded-xl px-2.5 py-1 text-xs font-bold text-slate-800">
                                                 <span>${escapeHtml(item)}</span>
-                                                <button type="button" onclick="removeManageItem('${key}', '${escapeHtml(item)}', '${escapeHtml(v)}')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+                                                ${isEditing ? `<button type="button" onclick="openRenameManageItem('${key}', '${escapeHtml(item)}', '${escapeHtml(v)}')" class="text-purple-600 hover:text-purple-900" title="Edit spelling"><i class="fa-solid fa-pen text-[10px]"></i></button>` : ''}
+                                                <button type="button" onclick="removeManageItem('${key}', '${escapeHtml(item)}', '${escapeHtml(v)}')" class="text-slate-400 hover:text-rose-500" title="Remove"><i class="fa-solid fa-xmark text-[10px]"></i></button>
                                             </span>
                                         `).join('')}
                                     </div>`
@@ -3055,9 +3209,9 @@
                 container.innerHTML =
                     buildCollapsibleGroup('Archers', state.archers, 'archers') +
                     buildCollapsibleGroup('Draw Styles', state.drawStyles, 'drawStyles') +
-                    buildCollapsibleGroup('Bows', state.bows, 'bows', true) +
-                    buildCollapsibleGroup('Quivers', state.quivers, 'quivers', true) +
-                    buildCollapsibleGroup('Arrows', state.arrows, 'arrows', true);
+                    buildCollapsibleGroup('Bows', state.bows, 'bows') +
+                    buildCollapsibleGroup('Quivers', state.quivers, 'quivers') +
+                    buildCollapsibleGroup('Arrows', state.arrows, 'arrows');
             } else if (manageCat === 'venues') {
                 container.innerHTML =
                     buildCollapsibleGroup('Venues', state.venues, 'venues') +
@@ -3096,17 +3250,19 @@
         };
 
         window.quickAddOption = function(key, targetSelectId, title, specificVenue = null) {
-            quickModalContext = { key, targetSelectId, isGear: false, specificVenue };
+            quickModalContext = { mode: 'add', key, targetSelectId, isGear: false, specificVenue };
             document.getElementById('quick-modal-title').textContent = title;
             document.getElementById('quick-modal-input').value = '';
+            document.getElementById('quick-modal-confirm-btn').textContent = 'Add';
             document.getElementById('quick-modal').classList.remove('hidden');
             setTimeout(() => document.getElementById('quick-modal-input').focus(), 40);
         };
 
         window.quickAddGear = function(key, targetSelectId, title) {
-            quickModalContext = { key, targetSelectId, isGear: true };
+            quickModalContext = { mode: 'add', key, targetSelectId, isGear: true };
             document.getElementById('quick-modal-title').textContent = title;
             document.getElementById('quick-modal-input').value = '';
+            document.getElementById('quick-modal-confirm-btn').textContent = 'Add';
             document.getElementById('quick-modal').classList.remove('hidden');
             setTimeout(() => document.getElementById('quick-modal-input').focus(), 40);
         };
@@ -3122,32 +3278,21 @@
                 closeQuickModal();
                 return;
             }
-            const { key, targetSelectId, specificVenue } = quickModalContext;
-            const venue = specificVenue || document.getElementById('log-venue')?.value || state.venues[0] || 'Home Arena';
-
-            if (key === 'tracks') {
-                if (!state.tracksByVenue[venue]) state.tracksByVenue[venue] = [];
-                if (!state.tracksByVenue[venue].includes(val)) state.tracksByVenue[venue].push(val);
-            } else if (key === 'horses') {
-                if (!state.horsesByVenue[venue]) state.horsesByVenue[venue] = [];
-                if (!state.horsesByVenue[venue].includes(val)) state.horsesByVenue[venue].push(val);
-            } else if (key === 'venues') {
-                if (!state.venues.includes(val)) {
-                    state.venues.push(val);
-                    state.tracksByVenue[val] = [];
-                    state.horsesByVenue[val] = [];
-                }
-            } else if (Array.isArray(state[key])) {
-                if (!state[key].includes(val)) {
-                    // Replace generic 'Archer' placeholder when adding the first real archer name
-                    if (key === 'archers' && state.archers.length === 1 && state.archers[0] === 'Archer') {
-                        state.archers = [val];
-                        state.activeArcher = val;
-                    } else {
-                        state[key].push(val);
-                    }
-                }
+            if (quickModalContext.mode === 'rename') {
+                const { key, oldVal, specificVenue } = quickModalContext;
+                renameManageItemInState(key, oldVal, val, specificVenue);
+                saveState();
+                renderHeaderArcher();
+                populateAllFormDropdowns();
+                updateSessionSummary();
+                renderManageLists();
+                closeQuickModal();
+                showToast(`Renamed to "${val}"`);
+                return;
             }
+
+            const { key, targetSelectId, specificVenue } = quickModalContext;
+            addOrUpdateItemInState(key, val, specificVenue);
 
             saveState();
             renderHeaderArcher();
