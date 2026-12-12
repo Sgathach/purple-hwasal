@@ -853,7 +853,7 @@
         <!-- TAB 5: MANAGE (Equipment, Lists & Backup)         -->
         <!-- ================================================= -->
         <section id="tab-manage" class="hidden space-y-4 step-anim pb-4">
-            <!-- Section 1: Manage Archers, Venues & Gear -->
+            <!-- Section 1: Manage Archers, Venues & Equipment -->
             <div class="bg-white rounded-3xl shadow-xs border border-purple-100 overflow-hidden">
                 <button type="button" onclick="toggleManageSection('gear')" class="w-full p-5 flex items-center justify-between text-left hover:bg-purple-50/40 transition">
                     <div class="flex items-center gap-3">
@@ -861,7 +861,7 @@
                             <i class="fa-solid fa-sliders"></i>
                         </div>
                         <div>
-                            <h2 class="text-base font-extrabold text-slate-900 leading-tight">Manage Archers, Venues &amp; Gear</h2>
+                            <h2 class="text-base font-extrabold text-slate-900 leading-tight">Manage Archers, Venues &amp; Equipment</h2>
                             <p class="text-[11px] font-medium text-slate-500 mt-0.5">Add, rename, or remove items by category</p>
                         </div>
                     </div>
@@ -3399,7 +3399,7 @@
         window.promptClearAllRuns = function() {
             clearModalMode = 'runs';
             document.getElementById('confirm-clear-title').textContent = 'Clear All Runs?';
-            document.getElementById('confirm-clear-desc').textContent = 'This will permanently remove all logged runs from this device while keeping your gear and venues.';
+            document.getElementById('confirm-clear-desc').textContent = 'This will permanently remove all logged runs from this device while keeping your equipment and venues.';
             document.getElementById('confirm-clear-modal').classList.remove('hidden');
         };
 
